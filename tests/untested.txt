@@ -50,3 +50,5 @@ kubernetes/extending/operators-design  design discussion with no commands; the l
 kubernetes/mlops/mlops-headsup  workshop introduction, no commands; the links were checked
 kubernetes/mlops/handson-mlops  workshop introduction, no commands; the links were checked
 kubernetes/mlops/queue-architecture  architecture discussion; the code blocks are pseudo-code
+networking/ipv6/introduction  concept note, no commands (the notation rules are tested in networking/ipv6/addressing-and-subnets)
+networking/ipv6/differences-from-ipv4  concept note, no commands; each behaviour is tested in the note that explains it

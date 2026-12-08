@@ -117,7 +117,13 @@ const INTROS = {
   },
   networking: {
     title: "Networking",
-    blurb: "Packet filtering with Netfilter, through both its front-ends.",
+    blurb:
+      "Packet filtering with Netfilter through both its front-ends, an IPv6 course, and the provisioning and access models around them.",
+  },
+  "networking/ipv6": {
+    title: "IPv6",
+    blurb:
+      "A course for people who know IPv4. Read in order: [[networking/ipv6/introduction|basics]], [[networking/ipv6/differences-from-ipv4|differences from IPv4]], [[networking/ipv6/addressing-and-subnets|addressing]], [[networking/ipv6/neighbor-discovery-and-autoconfig|Neighbor Discovery and SLAAC]], [[networking/ipv6/routing|routing]], then the [[networking/ipv6/lab|lab]]. The rest is reference.",
   },
   containers: {
     title: "Containers",

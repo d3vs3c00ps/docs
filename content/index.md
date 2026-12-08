@@ -22,7 +22,7 @@ who already knows roughly what they are doing and needs the specific thing.
 | --- | --- |
 | [[linux/index\|Linux]] | the shell, CLI tools, boot and init, storage, logging, distributions |
 | [[servers/index\|Servers]] | web servers, databases, directory and time services, TLS |
-| [[networking/index\|Networking]] | packet filtering with iptables and nftables |
+| [[networking/index\|Networking]] | packet filtering with iptables and nftables, an IPv6 course |
 | [[observability/index\|Observability]] | Prometheus and Grafana: metrics, alerts, dashboards |
 | [[containers/index\|Containers]] | what a container is, Docker, Podman, containerd, and hardening |
 | [[kubernetes/index\|Kubernetes]] | the largest section — concepts through to operating a cluster |
