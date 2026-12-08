@@ -1,6 +1,6 @@
 ---
 title: "Networking"
-description: "Packet filtering with Netfilter, through both its front-ends."
+description: "Packet filtering with Netfilter through both its front-ends, an IPv6 course, and the provisioning and access models around them."
 tags: [networking]
 type: moc
 status: complete
@@ -10,8 +10,13 @@ status: complete
 
 # Networking
 
-Packet filtering with Netfilter, through both its front-ends.
+Packet filtering with Netfilter through both its front-ends, an IPv6 course, and the provisioning and access models around them.
 
+## Sections
+
+- [[networking/ipv6/index|IPv6]]
+
+## Notes in this section
 
 | Note | | What it covers |
 | --- | --- | --- |

@@ -8,6 +8,7 @@ source "$NOTES_ROOT/tests/versions.env"
 
 # cilium_cluster NAME [WORKERS] [HELM_SET...]: create the cluster, install Cilium,
 # wait until nodes and the agent are ready. Registers the cluster for cleanup.
+# KIND_IP_FAMILY=dual|ipv6 sets kind's ipFamily (default: kind's, IPv4).
 cilium_cluster() {
   local name=$1 workers=${2:-1} i cfg
   shift 2 2>/dev/null || shift $#
@@ -15,7 +16,7 @@ cilium_cluster() {
   {
     echo 'kind: Cluster'
     echo 'apiVersion: kind.x-k8s.io/v1alpha4'
-    echo 'networking: {disableDefaultCNI: true}'
+    echo "networking: {disableDefaultCNI: true${KIND_IP_FAMILY:+, ipFamily: $KIND_IP_FAMILY}}"
     echo 'nodes:'
     echo '  - role: control-plane'
     for ((i = 0; i < workers; i++)); do echo '  - role: worker'; done
