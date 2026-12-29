@@ -12,6 +12,20 @@ status: complete
 
 A distribution built from a declarative configuration by a purely functional package manager — atomic upgrades, real rollback, and an honest account of what you give up for them.
 
+## Course lessons
+
+In reading order. The whole course is in [[dev/nix/index|Learn Nix and NixOS]].
+
+| Note | | What it covers |
+| --- | --- | --- |
+| [[linux/distributions/nixos/first-configuration\|Your first configuration]] | how-to | Read configuration.nix, add a program, change a setting, and understand what nixos-rebuild switch does |
+| [[linux/distributions/nixos/generations\|Go back to an older system]] | how-to | List the generations of a NixOS machine, try a change without risk, and return to the system that worked |
+| [[linux/distributions/nixos/find-packages-and-options\|Find packages and options]] | how-to | Search the packages and options of NixOS, ask your machine for the value of an option, and choose between a package and a module |
+| [[linux/distributions/nixos/first-service\|Your first service]] | how-to | Run a web server on NixOS, open the firewall, find its logs and files, and read a type error |
+| [[linux/distributions/nixos/users-and-ssh\|Users and SSH keys]] | how-to | Create users, log in with an SSH key, turn off passwords over SSH without locking yourself out, and remove a user |
+| [[linux/distributions/nixos/keep-it-running\|Keep the machine running]] | how-to | Install security updates, free the disk without losing the way back, and know what to do when a new release arrives |
+
+## Reference notes
 
 | Note | | What it covers |
 | --- | --- | --- |

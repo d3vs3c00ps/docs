@@ -18,6 +18,15 @@ A course for system administrators who do not write software: the Nix language, 
 2. [[dev/nix/first-steps|First steps with Nix]]
 3. [[dev/nix/store|The store]]
 
+## Part 2: Your first machine
+
+4. [[linux/distributions/nixos/first-configuration|Your first configuration]]
+5. [[linux/distributions/nixos/generations|Go back to an older system]]
+6. [[linux/distributions/nixos/find-packages-and-options|Find packages and options]]
+7. [[linux/distributions/nixos/first-service|Your first service]]
+8. [[linux/distributions/nixos/users-and-ssh|Users and SSH keys]]
+9. [[linux/distributions/nixos/keep-it-running|Keep the machine running]]
+
 ## Reference notes
 
 | Note | | What it covers |

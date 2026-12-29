@@ -13,13 +13,18 @@
         boot.loader.systemd-boot.enable = lib.mkForce false;
         networking.resolvconf.enable = false;
         systemd.services."getty@tty1".enable = false;
+        systemd.services."autovt@tty1".enable = false;
         documentation.enable = false;
+        networking.firewall.enable = lib.mkForce true;
       '';
     })
   ];
 
   # The container profile writes its own configuration.nix: replace it.
   systemd.services.course-init.unitConfig.ConditionPathExists = lib.mkForce "!/etc/nixos/lab.nix";
+
+  # Without Docker's mounts: a rollback to the first system would stop "/", then D-Bus.
+  systemd.services.course-init.script = lib.mkAfter "nixos-generate-config --no-filesystems";
 
   # base.nix turns flakes on for the other tests. Here the reader does it, in a lesson.
   nix.settings.experimental-features = lib.mkForce [ ];

@@ -28,7 +28,7 @@ language. This course teaches both, on the same machine.
 | You have | Use | Good for |
 | --- | --- | --- |
 | A Mac with an Apple chip | A: the virtual machine | every lesson |
-| Any computer with Docker | B: the container | every lesson, except boot, disks and the firewall |
+| Any computer with Docker | B: the container | every lesson, except boot and disks |
 | A machine with NixOS | C: your machine | the lessons about the language and packages |
 
 A and B are the same machine, with the same user and the same files. Choose one. You can
@@ -100,7 +100,12 @@ $ nixos-version
 26.11.…
 ```
 
-It is NixOS 26.11: November 2026. There is one release in May and one in November.
+The number is a year and a month: 2026, November. There are two releases each year, around
+the end of May and the end of November.
+
+> [!note] Read the outputs
+> On these pages, `…` means "some text that is cut". Your screen shows more. In a file,
+> three dots `...` are real: copy them.
 
 Here is the whole description of the machine:
 
@@ -153,22 +158,27 @@ $ systemctl is-system-running
 running
 ```
 
-It still runs. A rebuild that fails changes nothing: this is one of the best reasons to
-use NixOS. Put the folder back:
+It still runs. Nix could not read the description, so it stopped before it touched the
+machine. Most mistakes stop there. This is one of the best reasons to use NixOS.
+
+Put the folder back:
 
 ```console
 $ sudo mv /etc/nixos.lost /etc/nixos
 ```
 
-This time it was easy to repair. When it is not, go back to the clean state, with
-`restore` (A) or `reset` (B). Do it now, once, to see that it works.
+This time it was easy to repair. When it is not, go back to the clean state. Do it now,
+once, to see that it works. Type `exit`, to be on your own computer again. Then:
+
+- A: `./lab/lab.sh restore course-01`, and `ssh alice@192.168.64.40`;
+- B: `task nixos:learn -- reset`, and `task nixos:learn`.
 
 ## If you see this
 
 | Error | What to do |
 | --- | --- |
 | `Permission denied` | You edit a file of `/etc/nixos` without `sudo`: use `sudo nano …` |
-| `command not found` | You are on your own computer, not on the practice machine. Check with `hostname`: it must say `course-01` |
+| `command not found` | You are perhaps on the wrong machine. `hostname` says `course-01` on the practice machine. `lab.sh` and `task` are for your own computer |
 
 <!-- check: echo >> /etc/nixos/configuration.nix => Permission denied -->
 <!-- check: nixos-rebild => command not found -->
@@ -205,7 +215,7 @@ Choose the one you will use to edit `configuration.nix`.
 
 > [!success]- Answers
 > 1. You edit `configuration.nix`. You leave `lab.nix`.
-> 2. The same as before: a rebuild that fails changes nothing.
+> 2. As before: Nix stopped before it touched the machine.
 > 3. `./lab/lab.sh restore course-01` on the Mac, or `task nixos:learn -- reset` with the
 >    container.
 
@@ -221,4 +231,4 @@ Choose the one you will use to edit `configuration.nix`.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 1 of 3. Next: [[dev/nix/first-steps|First steps with Nix]].
+Lesson 1 of 9. Next: [[dev/nix/first-steps|First steps with Nix]].

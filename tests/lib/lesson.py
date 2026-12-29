@@ -13,6 +13,12 @@ Called by lesson.sh. The page's own code blocks are the test:
                           the lines go before the last "}" of the file.
   ```nix title="f.nix (add after TEXT)"
                           the lines go after the only line that contains TEXT.
+  ```nix title="f.nix (add in TEXT)"
+                          the same, when that line opens a set or a list.
+  ```nix title="f.nix (change TEXT)"
+                          the lines replace the only line that contains TEXT.
+  ```nix title="f.nix (remove)"
+                          these lines, found once, are taken out.
   ```nix                  must be valid Nix syntax.
   ```mermaid              ignored.
 
@@ -141,17 +147,24 @@ class Reader:
         name = os.path.expanduser(name.replace("~", f"/home/{USER}", 1))
         return name if name.startswith("/") else os.path.join(self.cwd(), name)
 
-    def write(self, name, lines, add, after=None):
+    def write(self, name, lines, how, target=None):
         path = self.path(name)
         text = "\n".join(lines) + "\n"
-        if after:
+        if target or how == "remove":
             with open(path) as f:
                 old = f.read().splitlines()
-            at = [i for i, l in enumerate(old) if after in l]
+            size = 1 if target else len(lines)
+            at = [i for i in range(len(old)) if (target in old[i] if target else old[i:i + size] == lines)]
+            # A line that is TEXT, and nothing more, wins over the ones that contain it.
+            at = [i for i in at if old[i].strip() == target] or at
             if len(at) != 1:
-                raise ValueError(f"{len(at)} lines of {name} contain '{after}'")
-            text = "\n".join(old[:at[0] + 1] + lines + old[at[0] + 1:]) + "\n"
-        elif add:
+                raise ValueError(f"{len(at)} places in {name} match '{target or lines[0]}'")
+            i = at[0]
+            if how in ("add in", "add after") and (how == "add in") != old[i].rstrip().endswith(("{", "[")):
+                raise ValueError(f"'{target}': write 'add in' for a line that opens a set or a list")
+            new = {"add after": [old[i], *lines], "add in": [old[i], *lines], "change": lines, "remove": []}[how]
+            text = "\n".join(old[:i] + new + old[i + size:]) + "\n"
+        elif how == "add":
             with open(path) as f:
                 old = f.read()
             i = old.rstrip().rfind("}")
@@ -192,11 +205,12 @@ def run_block(reader, b):
         out, _ = reader.command(lines[0])
         report(lines[1] in out, f"{where}: {lines[1]}", f"$ {lines[0]}", out)
     elif b["title"]:
-        name, add, after = re.fullmatch(r"(.*?)( \(add(?: after (.+))?\))?", b["title"]).groups()
+        name, how, target = re.fullmatch(
+            r"(.*?)(?: \((add after|add in|change|add|remove)(?: (.+))?\))?", b["title"]).groups()
         if re.search(r"[ (]", name):
             raise ValueError(f"bad file name in title: {b['title']}")
-        reader.write(name, lines, bool(add), after)
-        report(True, f"{where}: {'add to' if add else 'write'} {name}")
+        reader.write(name, lines, how, target)
+        report(True, f"{where}: {how or 'write'} {name}")
     elif lang == "console":
         for i, cmd, expected in split(lines, "$ "):
             name = f"line {b['n'] + i}: $ {cmd.splitlines()[0]}"

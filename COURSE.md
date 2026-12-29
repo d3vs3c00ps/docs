@@ -46,6 +46,8 @@ stays under 320. In this order:
 - **The page is the test.** `tests/lib/lesson.py` follows it from top to bottom and
   compares every output. Its header lists the kinds of blocks.
 - Show the output the reader will see. Cut long ones with `…`.
+- To change a file, the title says how: `(add after TEXT)`, `(add in TEXT)` for a line that
+  opens a set or a list, `(change TEXT)`, `(remove)`. The words around it say it too.
 - A block that cannot be tested needs `<!-- not tested: reason -->` above it, and the page
   tells the reader what differs.
 - Until the lesson `pinning`: `<nixpkgs>` and the channel. After it: flakes.

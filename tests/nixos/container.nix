@@ -10,6 +10,7 @@
 
   # No screen here: the login prompt can fail in a loop, and nixos-rebuild then exits 4.
   systemd.services."getty@tty1".enable = false;
+  systemd.services."autovt@tty1".enable = false;
 
   # The pinned nixpkgs, so tests can evaluate the flake inside the container offline.
   system.extraDependencies = [ nixpkgsSource ];

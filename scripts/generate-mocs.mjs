@@ -295,6 +295,17 @@ const COURSE = [
     title: "First steps",
     lessons: ["dev/nix/practice-setup", "dev/nix/first-steps", "dev/nix/store"],
   },
+  {
+    title: "Your first machine",
+    lessons: [
+      "linux/distributions/nixos/first-configuration",
+      "linux/distributions/nixos/generations",
+      "linux/distributions/nixos/find-packages-and-options",
+      "linux/distributions/nixos/first-service",
+      "linux/distributions/nixos/users-and-ssh",
+      "linux/distributions/nixos/keep-it-running",
+    ],
+  },
 ]
 
 const LESSONS = COURSE.flatMap((part) => part.lessons)

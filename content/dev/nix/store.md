@@ -45,7 +45,8 @@ one folder, `/nix/store`: the **store**. A folder or a file in it is a **store p
 | name | `cowsay` | the package |
 | version | `3.8.4` | its version |
 
-A **hash** is like a checksum. Change one thing in the recipe, a version or an option, and
+A **hash** is like a checksum. Each package has a recipe: the list of steps and files that
+make it. Change one thing in it, a version or an option, and
 the hash changes: Nix makes a new folder and leaves the old one alone.
 
 ## 2. Keep two versions at once
@@ -96,7 +97,7 @@ $ readlink /run/current-system
 ```
 
 To install, upgrade or remove, NixOS makes a new system in the store, then moves this one
-link. This is why a rebuild that fails changes nothing.
+link. This is why a system that cannot be built changes nothing.
 
 ## 4. What a package needs
 
@@ -135,8 +136,8 @@ VIM - Vi IMproved …
 …
 ```
 
-You can run this command at any time. The worst that can happen is to download something
-again.
+You can run this command at any time. The worst that can happen is to download or build
+something again.
 
 ## Break it
 
@@ -152,6 +153,8 @@ $ sudo rm $vim
 rm: cannot remove '/nix/store/…-vim-9.…/bin/vim': Read-only file system
 ```
 
+(`${vim%/bin/vim}` is the same path without `/bin/vim` at the end.)
+
 Two protections stopped you:
 
 1. **Alive** means that something still needs this path: here, the system.
@@ -165,7 +168,7 @@ description, and Nix makes a new path.
 | Error | What to do |
 | --- | --- |
 | `Read-only file system` | You tried to change the store by hand. Change the configuration in place of that |
-| `since it is still alive` | Something needs this path. Remove it from the configuration first |
+| `since it is still alive` | Something needs this path: your system, or an older one that NixOS keeps. Leave it |
 | `undefined variable 'lua51'` | No package has this name. Search for the right one on [search.nixos.org](https://search.nixos.org/packages) |
 
 <!-- check: touch /nix/store/test => Read-only file system -->
@@ -235,4 +238,4 @@ again.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 3 of 3. Previous: [[dev/nix/first-steps|First steps with Nix]].
+Lesson 3 of 9. Previous: [[dev/nix/first-steps|First steps with Nix]]. Next: [[linux/distributions/nixos/first-configuration|Your first configuration]].
