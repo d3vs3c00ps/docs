@@ -9,7 +9,7 @@
  *    file type — a hostname was once found baked into an SVG's caption
  *  - every note has the frontmatter this vault standardises on
  *  - code fences balance
- *  - image and wikilink targets resolve
+ *  - image and wikilink targets resolve, headings included
  *
  * Code fences and inline code spans are excluded from the markup and link checks,
  * because documenting the legacy syntax is legitimate — dev/markdown.md contains a
@@ -88,7 +88,8 @@ function analyse(text) {
   const out = []
   let inFence = false
   for (let i = 0; i < lines.length; i++) {
-    const raw = lines[i]
+    // Without callout prefixes, so a fence inside "> " counts too.
+    const raw = lines[i].replace(/^(\s*>)+ ?/, "")
     const fenceMarkers = (raw.match(/```/g) ?? []).length
     const isToggle = /^\s*```/.test(raw) && fenceMarkers % 2 === 1
     if (isToggle) {
@@ -132,7 +133,33 @@ const notePaths = new Set([
   ...markdown.map((f) => relative(ROOT, f).replace(/\.md$/, "").split("\\").join("/")),
   ...published,
 ])
-const noteBasenames = new Set([...notePaths].map((p) => p.split("/").pop()))
+
+/** The note a wikilink names: its full path, or an ending that only one note has. */
+function resolveNote(target) {
+  if (notePaths.has(target)) return target
+  const hits = [...notePaths].filter((p) => p.endsWith("/" + target))
+  return hits.length === 1 ? hits[0] : null
+}
+
+/** Heading text as an anchor. Close to github-slugger: enough to compare two headings. */
+const slug = (h) =>
+  h
+    .replace(/!?\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+    .trim()
+    .replace(/\s/g, "-")
+
+const anchorCache = new Map()
+function anchorsOf(note) {
+  if (!anchorCache.has(note)) {
+    const { lines } = analyse(readFileSync(join(ROOT, `${note}.md`), "utf8"))
+    const heads = lines.filter((l) => !l.inFence).map((l) => /^#{1,6}\s+(.*)$/.exec(l.raw)?.[1])
+    anchorCache.set(note, new Set(heads.filter(Boolean).map(slug)))
+  }
+  return anchorCache.get(note)
+}
 const contentPaths = files.map((f) => relative(ROOT, f).split("\\").join("/"))
 
 // --- secrets, across every file including binaries and SVGs -----------------
@@ -199,12 +226,20 @@ for (const file of markdown) {
 
   // --- wikilinks ---
   for (const { n, prose } of lines) {
-    for (const m of prose.matchAll(/\[\[([^\]|#^]+)/g)) {
+    for (const m of prose.matchAll(/\[\[([^\]|#]*)(?:#([^\]|]*))?/g)) {
       const target = m[1].trim().replace(/\\$/, "")
-      if (!target || target.startsWith("#")) continue
-      if (notePaths.has(target)) continue
-      if (noteBasenames.has(target.split("/").pop())) continue
-      errors.push(`${file}:${n}: wikilink does not resolve — [[${target}]]`)
+      const heading = (m[2] ?? "").trim().replace(/\\$/, "")
+      const self = relative(ROOT, file).replace(/\.md$/, "").split("\\").join("/")
+      const note = target ? resolveNote(target) : self
+      if (!note) {
+        errors.push(`${file}:${n}: wikilink does not resolve — [[${target}]]`)
+        continue
+      }
+      // A block reference (#^id) names no heading; a published note has no file here.
+      if (!heading || heading.startsWith("^") || published.includes(note)) continue
+      // Obsidian writes a nested heading as #Parent#Child: the last one is the anchor.
+      if (!anchorsOf(note).has(slug(heading.split("#").pop())))
+        errors.push(`${file}:${n}: no such heading — [[${target}#${heading}]]`)
     }
   }
 }
