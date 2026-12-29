@@ -34,8 +34,8 @@ if [[ -n $module ]]; then
   arg="/repo/$module"
 fi
 
-# Without a module the note changes nothing: all such tests share one image.
-[[ -n $module ]] || note=null
+# Only a module that reads the note's code depends on it: the other tests share an image.
+if [[ -z $module ]] || ! grep -qw notes "$ROOT/$module"; then note=null; fi
 
 ensure_nix_store "$ROOT"
 # One build at a time: parallel tests share the image, and the tarball is deleted after import.
