@@ -44,6 +44,23 @@
         "type": "github"
       }
     },
+    "nix-lab": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798543891,
+        "narHash": "sha256-zoWqGzaiyzgh9NWRQtEtHYx2473xyB5D+mB+LzOeRKg=",
+        "owner": "d3vs3c00ps",
+        "repo": "nix-lab",
+        "rev": "cd7fc6ca20d9fe1af8b64e26f899b53dd464de99",
+        "type": "github"
+      },
+      "original": {
+        "owner": "d3vs3c00ps",
+        "ref": "nix-course",
+        "repo": "nix-lab",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1798433153,
@@ -64,6 +81,7 @@
       "inputs": {
         "home-manager": "home-manager",
         "impermanence": "impermanence",
+        "nix-lab": "nix-lab",
         "nixpkgs": "nixpkgs",
         "sops-nix": "sops-nix"
       }
