@@ -11,7 +11,7 @@ cd "$(mktemp -d)"
 section "The one idea everything follows from"
 hn=$(nixos_eval networking.hostName | tr -d '"')
 check_output "/run/current-system is a symlink into the store (from the note)" \
-  "-> /nix/store/[a-z0-9]{32}-nixos-system-$hn-26\.05\." bash -c "$(note_block "$NOTE" "The one idea" 2)"
+  "-> /nix/store/[a-z0-9]{32}-nixos-system-$hn-26\.11\." bash -c "$(note_block "$NOTE" "The one idea" 2)"
 check_output "store paths are named <hash>-<name>-<version>" '^/nix/store/[a-z0-9]{32}-openssl-[0-9]' \
   bash -c 'nix path-info -r /run/current-system | grep -- "-openssl-[0-9][0-9.]*$" | head -1'
 

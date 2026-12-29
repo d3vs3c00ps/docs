@@ -75,7 +75,7 @@ The header lines are read by `scripts/test-notes.sh`:
 | `# env:` | `leap`, `rocky`, `nix`, `go` — a plain container from `envs/` |
 | | `priv:<env>` — the same, with `--privileged` (iptables, LVM, namespaces) |
 | | `leap-systemd`, `rocky-systemd` — systemd as PID 1, privileged |
-| | `nixos` — a NixOS 26.05 system, systemd as PID 1. See "NixOS" below |
+| | `nixos` — a NixOS 26.11 system, systemd as PID 1. See "NixOS" below |
 | | `kind`, `k3d` — runs on the host against the shared cluster, in `$TEST_NS` |
 | | `task` — Leap 16 with [Task](https://taskfile.dev) at `TASK_VERSION` |
 | | `compose` — runs on the host (in the runner) with Docker Compose, one test at a time, in its own `$COMPOSE_PROJECT_NAME`, removed with its volumes after. Source `lib/compose.sh` |

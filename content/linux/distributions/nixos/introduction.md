@@ -42,7 +42,7 @@ Consequences, all of which fall straight out of that:
 
 ```bash
 ls -l /run/current-system
-# → /nix/store/...-nixos-system-hostname-26.05.../
+# → /nix/store/...-nixos-system-hostname-26.11.../
 ```
 
 `/run/current-system` is a symlink. Switching generations is changing where it points
@@ -88,7 +88,7 @@ One file describes the machine:
 
   environment.systemPackages = with pkgs; [ vim git htop ];
 
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 }
 ```
 
@@ -148,7 +148,8 @@ Being honest about this matters, because the enthusiasm around NixOS tends not t
 
 > [!note] Details
 > There is a `/usr/bin`, with `/usr/bin/env` only, so `#!/usr/bin/env bash` scripts
-> work. `buildFHSEnv` (once `buildFHSUserEnv`) is gone from nixpkgs 26.05. Without
+> work. Older guides call `buildFHSEnv` by its former name, `buildFHSUserEnv`, which no
+> longer exists. Without
 > `security.acme.acceptTerms` and an email, `enableACME` stops the build with an
 > assertion error.
 

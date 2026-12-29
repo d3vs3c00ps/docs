@@ -13,7 +13,7 @@ NixOS, the **flake is the artifact**. The same commit gives the same system on a
 on your laptop or on a server. So you do not test an image and reinstall — you test
 the configuration, then switch the real machine to it.
 
-Checked against NixOS 26.05, where `nixos-rebuild` is the rewritten Python version
+Checked against NixOS 26.11, where `nixos-rebuild` is the rewritten Python version
 (`nixos-rebuild-ng`).
 
 ## The test ladder

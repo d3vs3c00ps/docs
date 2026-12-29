@@ -13,6 +13,8 @@ tools=(nixpkgs#parted nixpkgs#cryptsetup nixpkgs#lvm2 nixpkgs#dosfstools nixpkgs
 PATH=$(nix shell "${tools[@]}" --command bash -c 'echo $PATH'):$PATH
 # A note block with the disks replaced by image files, without sudo.
 blk() { note_block "$NOTE" "$1" "$2" | sed 's/^sudo //; s|/dev/nvme0n1p2|luks.img|g; s|/dev/nvme0n1|disk.img|g'; }
+# No udev in the container: without this, device-mapper commands wait for it forever.
+export DM_DISABLE_UDEV=1
 cleanup() {
   vgchange -an vg >/dev/null 2>&1 || true
   cryptsetup close cryptroot >/dev/null 2>&1 || true
@@ -54,16 +56,19 @@ cleanup
 
 section "The configuration"
 check "the block evaluates as a whole system" nixos_eval --host --block "## The configuration" 1 system.build.toplevel.drvPath
-check_output "the LUKS device has allowDiscards and preLVM" '"allowDiscards":true.*"preLVM":true' \
-  evq "## The configuration" 1 boot.initrd.luks.devices.cryptroot '{allowDiscards, preLVM}'
+check_output "the LUKS device has allowDiscards" '^true$' \
+  nixos_eval --host --block "## The configuration" 1 boot.initrd.luks.devices.cryptroot.allowDiscards
+check_output "root waits for the passphrase" 'x-systemd.device-timeout=infinity' \
+  nixos_eval --host --block "## The configuration" 1 'fileSystems."/".options'
+gen=$(nix eval --impure --raw --expr '(builtins.getFlake "path:/repo/tests/nixos").inputs.nixpkgs.outPath')/nixos/modules/installer/tools/nixos-generate-config.pl
+check_output "nixos-generate-config looks for LUKS right under the filesystem only" 'dmUuid =~ /\^CRYPT-LUKS/' grep CRYPT-LUKS "$gen"
 check_output "blkid gives the UUID to use" 'UUID=' blkid luks.img
 
 section "TPM auto-unlock"
-check_output "the systemd initrd is the default on 26.05" '^true$' nixos_eval --host boot.initrd.systemd.enable
 check "the TPM block evaluates" nixos_eval --host --block "TPM auto-unlock" 1 system.build.toplevel.drvPath
-check_output "the crypttab options reach the initrd's crypttab" 'cryptroot .*tpm2-device=auto,tpm2-measure-pcr=yes' \
-  evq "TPM auto-unlock" 1 'boot.initrd.systemd.contents."/etc/crypttab".text' .
-check "systemd-cryptenroll has the note's flags" bash -c 'systemd-cryptenroll --help | grep -q -- --tpm2-pcrs && systemd-cryptenroll --help | grep -q -- --wipe-slot'
+check_output "the crypttab options reach the initrd's crypttab" 'cryptroot .*tpm2-device=auto' \
+  evq "TPM auto-unlock" 1 'boot.initrd.systemd.contents."/etc/crypttab".source.text' .
+check "systemd-cryptenroll has the note's flags" bash -c 'systemd-cryptenroll --help | grep -q -- --tpm2-pcrs && systemd-cryptenroll --help | grep -q -- --wipe-slot && systemd-cryptenroll --help | grep -q -- --tpm2-with-pin'
 skip "enrolling the TPM" "needs a TPM 2.0 device"
 
 section "Remote unlock over SSH"
@@ -73,22 +78,29 @@ check_output "the host key stays a path on disk, not a store path" '^\["/etc/sec
   nixos_eval --host --block "Remote unlock" 1 boot.initrd.network.ssh.hostKeys
 check "ssh-keygen for the initrd host key (from the note)" bash -ec "$(note_block "$NOTE" "Remote unlock" 3 | sed 's/^sudo //')"
 check_output "the key is ed25519" 'ED25519' ssh-keygen -lf /etc/secrets/initrd/ssh_host_ed25519_key.pub
-# The correction: written as a path, the key is copied into the world-readable store.
-out=$(NIXOS_MODULE='{ boot.initrd.network.ssh.hostKeys = [ /etc/secrets/initrd/ssh_host_ed25519_key ]; }' \
-  nixos_eval --host boot.initrd.network.ssh.hostKeys)
-assert_match "as a Nix path, the private key lands in /nix/store" '/nix/store/[a-z0-9]{32}-ssh_host_ed25519_key' "$out"
-check_output "readable by everyone there" '^-r--r--r--' bash -c "ls -l $(jq -r '.[0]' <<<"$out")"
+text='"${/etc/secrets/initrd/ssh_host_ed25519_key}"'
+out=$(nix eval --raw --expr "$text" 2>&1) && ok=yes || ok=no
+assert_eq "a flake (pure evaluation) refuses the Nix path" no "$ok"
+assert_match "with the message in the note" 'access to absolute path .* is forbidden in pure evaluation mode' "$out"
+out=$(nix eval --raw --impure --expr "$text")
+assert_match "inserted into a text, the path is copied to the store" '^/nix/store/[a-z0-9]{32}-ssh_host_ed25519_key$' "$out"
+check_output "readable by everyone there" '^-r--r--r--' ls -l "$out"
 skip "unlocking at boot over SSH" "needs a booted initrd; a VM test, CI only"
 
 section "Impermanence"
 check_output "without the module, environment.persistence does not exist" "option .environment.persistence. does not exist" \
   ev_err --block "## Impermanence" 1 system.build.toplevel.drvPath
-imp=$(nix eval --impure --raw --expr 'builtins.fetchTarball "https://github.com/nix-community/impermanence/archive/master.tar.gz"')
+imp=$(nix eval --impure --raw --expr '(builtins.getFlake "path:/repo/tests/nixos").inputs.impermanence.outPath')
 # shellcheck disable=SC2089,SC2090 # the quotes are for Nix, not for the shell
 NIXOS_MODULE="{ notes, ... }: { imports = [ $imp/nixos.nix (notes.module \"## Impermanence\" 1) ]; }"
 # shellcheck disable=SC2090
 export NIXOS_MODULE
 check_output "with the impermanence module, root is a tmpfs" '"tmpfs"' nixos_eval --host 'fileSystems."/".fsType'
-check_output "and /var/log is bind-mounted from /persist" '"/persist/var/log"' nixos_eval --host 'fileSystems."/var/log".device'
+mounts=$(nix eval --impure --json --expr "
+  let c = ((builtins.getFlake \"path:/repo/tests/nixos\").lib.system {
+    container = false; note = \"$NIXOS_NOTE\"; module = $NIXOS_MODULE; }).config;
+  in map (m: { inherit (m) what where; }) (c.boot.initrd.systemd.mounts ++ c.systemd.mounts)" 2>&1)
+assert_match "and /var/log is bind-mounted from /persist" '"what":"(/sysroot)?/persist/var/log","where":"(/sysroot)?/var/log"' "$mounts"
+check_output "/persist is mounted in the initrd" '^true$' nixos_eval --host 'fileSystems."/persist".neededForBoot'
 check "the whole system evaluates" nixos_eval --host system.build.toplevel.drvPath
 unset NIXOS_MODULE

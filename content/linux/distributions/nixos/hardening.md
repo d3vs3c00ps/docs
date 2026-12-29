@@ -174,7 +174,7 @@ Linux system, and it works the same here as anywhere — see [[linux/boot/system
 ```
 
 > [!warning] `linuxPackages_hardened` is gone
-> NixOS 26.05 removed the hardened kernel packages "due to lack of maintenance", and
+> NixOS has no hardened kernel packages any more ("due to lack of maintenance"):
 > `boot.kernelPackages = pkgs.linuxPackages_hardened` stops the build with that error.
 > The sysctls and module settings above do most of what is still practical. Stay on
 > the default kernel, which gets security fixes first.

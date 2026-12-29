@@ -1,10 +1,20 @@
 # NixOS systems for the note tests. scripts/nixos-image.sh builds one from a test's
 # module and imports it into Docker, where it boots with systemd as PID 1.
-# The nixpkgs pin lives in flake.lock. Update it with `make nixos-update`.
+# The nixpkgs pin lives in flake.lock. Update it with `task nixos:update`.
+# Third-party flakes that tests need are inputs too, so this lock pins all of them.
 {
   description = "NixOS systems for the note tests";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
+    home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    impermanence.url = "github:nix-community/impermanence";
+    impermanence.inputs.nixpkgs.follows = "nixpkgs";
+    impermanence.inputs.home-manager.follows = "home-manager";
+    sops-nix.url = "github:Mic92/sops-nix";
+    sops-nix.inputs.nixpkgs.follows = "nixpkgs";
+  };
 
   outputs = { nixpkgs, ... }: {
     lib = rec {

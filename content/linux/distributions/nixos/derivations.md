@@ -45,7 +45,7 @@ nix derivation show nixpkgs#hello | jq '.derivations[] | {name, outputs, inputDr
 ```
 
 > [!note] The JSON format
-> Nix 2.34, in NixOS 26.05, prints format `version` 4. The derivations are under
+> Nix 2.35, in NixOS 26.11, prints format `version` 4. The derivations are under
 > `.derivations`, and the inputs are `inputs.drvs` and `inputs.srcs` (`inputDrvs` and
 > `inputSrcs` before). A `jq '.[] | ...'` filter from older guides fails.
 

@@ -104,7 +104,7 @@ downloads it and keeps it in root's profile.
 
 ```bash
 sudo nix-channel --list
-sudo nix-channel --add https://nixos.org/channels/nixos-26.05 nixos
+sudo nix-channel --add https://nixos.org/channels/nixos-26.11 nixos
 sudo nix-channel --update
 sudo nixos-rebuild switch --upgrade
 ```
@@ -155,7 +155,7 @@ sudo nixos-rebuild switch
 **2. Find three values** for the flake:
 
 ```bash
-nixos-version     # release: 26.05.xxxx → use "nixos-26.05"
+nixos-version     # release: 26.11.xxxx → use "nixos-26.11"
 hostname          # the output name nixos-rebuild looks for
 uname -m          # x86_64 → "x86_64-linux", aarch64 → "aarch64-linux"
 ```
@@ -167,7 +167,7 @@ uname -m          # x86_64 → "x86_64-linux", aarch64 → "aarch64-linux"
   description = "System configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";      # your release
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";      # your release
   };
 
   outputs = { self, nixpkgs, ... }: {
@@ -243,7 +243,7 @@ sudo nixos-rebuild switch --flake .
 git commit flake.lock -m "chore: update nixpkgs"
 ```
 
-The `nixos-26.05` in the URL is a **branch** — it says which release to follow. The
+The `nixos-26.11` in the URL is a **branch** — it says which release to follow. The
 lockfile says which **commit** of that branch you are on. Moving to the next release
 means editing the URL; getting security fixes within a release means
 `nix flake update`.
@@ -296,7 +296,7 @@ nixos-option -r services.openssh.settings
 `nixos-option` reads `/etc/nixos/flake.nix` when it exists, like `nixos-rebuild`.
 
 > [!warning] `-r` on a large path fails
-> On NixOS 26.05, `nixos-option -r services.nginx` stops with `Renaming error: option
+> On NixOS 26.11, `nixos-option -r services.nginx` stops with `Renaming error: option
 > services.nginx.proxyCachePath."".enable does not exist`: `-r` reads every option
 > under the path, including old renamed ones. Use `-r` on a smaller part, or look the
 > option up on search.nixos.org.
@@ -324,7 +324,7 @@ Per-project, with `flake.nix`:
 
 ```nix
 {
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
   outputs = { self, nixpkgs, ... }:
     let pkgs = nixpkgs.legacyPackages.x86_64-linux;

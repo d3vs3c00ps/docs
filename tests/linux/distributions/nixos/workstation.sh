@@ -35,6 +35,8 @@ check "the block evaluates" evm "$(m "Audio, printing" 1)" $TOP
 check_output "PipeWire replaces PulseAudio" '^false$' evm "$(m "Audio, printing" 1)" services.pulseaudio.enable
 check_output "Avahi resolves .local names (nssmdns4)" '^true$' evm "$(m "Audio, printing" 1)" services.avahi.nssmdns4
 
+# 32-bit graphics and thermald exist on x86 only.
+export NIXOS_SYSTEM=x86_64-linux
 section "Graphics and firmware"
 check "the NVIDIA block evaluates with allowUnfree" evm "$(m "Graphics and firmware" 1) $UNFREE" $TOP
 out=$(evm "$(m "Graphics and firmware" 1)" $TOP 2>&1) && ok=yes || ok=no
@@ -56,18 +58,20 @@ assert_match "because of power-profiles-daemon" 'power-profiles-daemon' "$out"
 check "with power-profiles-daemon off, it builds" \
   evm "$(m "## Desktop environment" 1) $(m "Laptop concerns" 1) { services.power-profiles-daemon.enable = false; }" $TOP
 
+unset NIXOS_SYSTEM
+
 section "home-manager"
-check_output "the input URL names the release branch" 'release-26\.05' note_block "$NOTE" home-manager 1
-hm=$(nix eval --impure --raw --expr 'builtins.fetchTarball "https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz"')
+check_output "the input URL names the release branch" 'release-26\.11' note_block "$NOTE" home-manager 1
+hm=$(nix eval --impure --raw --expr '(builtins.getFlake "path:/repo/tests/nixos").inputs.home-manager.outPath')
 dot=$PWD/foo.yaml && echo "a: 1" >"$dot"
 HM="$hm/nixos { users.users.alice.isNormalUser = true; home-manager.useGlobalPkgs = true; }"
 check "the home-manager block evaluates" evm "$HM $(m home-manager 2)" "home-manager.users.alice.home.activationPackage.drvPath"
 check_output "programs.git.settings writes ~/.config/git/config" 'email = "?your.name@example.com' \
   evq "$HM $(m home-manager 2)" 'home-manager.users.alice.xdg.configFile."git/config".text' .
 check_output "zsh aliases reach .zshrc" "alias -- ll='ls -lah'|alias ll='ls -lah'" \
-  evq "$HM $(m home-manager 2)" 'home-manager.users.alice.home.file.".zshrc".text' .
+  evq "$HM $(m home-manager 2)" 'home-manager.users.alice.home.file."./.zshrc".text' .
 check_output "home.file links a file you keep in the repository" "$dot" \
-  evm "$HM { home-manager.users.alice = { lib, ... }: { home.stateVersion = \"26.05\"; imports = [ (import (builtins.toFile \"f.nix\" (\"{ ... }: {\" + builtins.replaceStrings [ \"./dotfiles/foo.yaml\" ] [ \"$dot\" ] (notes.block \"Move to home-manager gradually\" 1) + \"}\"))) ]; }; }" \
+  evm "$HM { home-manager.users.alice = { lib, ... }: { home.stateVersion = \"26.11\"; imports = [ (import (builtins.toFile \"f.nix\" (\"{ ... }: {\" + builtins.replaceStrings [ \"./dotfiles/foo.yaml\" ] [ \"$dot\" ] (notes.block \"home-manager\" 3) + \"}\"))) ]; }; }" \
   'home-manager.users.alice.home.file.".config/foo/config.yaml".source'
 
 section "Development shells"

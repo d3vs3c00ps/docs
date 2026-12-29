@@ -148,7 +148,7 @@ dotfiles and applications, declaratively.
 ```nix
 # in flake.nix inputs
 home-manager = {
-  url = "github:nix-community/home-manager/release-26.05";
+  url = "github:nix-community/home-manager/release-26.11";
   inputs.nixpkgs.follows = "nixpkgs";
 };
 ```
@@ -156,7 +156,7 @@ home-manager = {
 ```nix
 {
   home-manager.users.alice = { pkgs, ... }: {
-    home.stateVersion = "26.05";    # first install, never bump
+    home.stateVersion = "26.11";    # first install, never bump
 
     home.packages = with pkgs; [ ripgrep fd bat jq ];
 
@@ -211,7 +211,7 @@ The feature that most justifies the whole exercise. Per project, in `flake.nix`:
 
 ```nix
 {
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
   outputs = { self, nixpkgs }:
     let

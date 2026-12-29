@@ -3,7 +3,7 @@
 # env: nixos
 # timeout: 2400
 # A desktop does not run in a container: the blocks are evaluated as a normal host,
-# with home-manager (release-26.05, pinned) for the user side. The Sway config
+# with home-manager (release-26.11, pinned) for the user side. The Sway config
 # home-manager writes is then checked with the real sway -C, on the headless backend.
 source "$NOTES_ROOT/tests/lib/assert.sh"
 source "$NOTES_ROOT/tests/lib/nixos.sh"
@@ -36,18 +36,18 @@ check_output "extraPackages replaces the default list" '^\["brightnessctl","foot
 check_output "greetd runs tuigreet with --cmd sway" 'tuigreet --time --remember --cmd sway' \
   evm "$SYSM" services.greetd.settings.default_session.command
 out=$(NIXOS_MODULE='{ pkgs, ... }: { environment.systemPackages = [ pkgs.greetd.tuigreet ]; }' nixos_eval --host $TOP 2>&1) && ok=yes || ok=no
-assert_eq "the old pkgs.greetd.tuigreet still evaluates" yes "$ok"
-assert_match "with a rename warning" 'tuigreet' "$(grep -i 'warning' <<<"$out")"
+assert_eq "the old pkgs.greetd.tuigreet does not evaluate" no "$ok"
+assert_match "because the name is gone" "attribute '(greetd|tuigreet)' missing|tuigreet.*(removed|renamed)|greetd.*(removed|renamed)" "$out"
 
 section "User side with home-manager"
-hm=$(nix eval --impure --raw --expr "builtins.fetchTarball \"https://github.com/nix-community/home-manager/archive/$HOME_MANAGER_REV.tar.gz\"")
+hm=$(nix eval --impure --raw --expr '(builtins.getFlake "path:/repo/tests/nixos").inputs.home-manager.outPath')
 HMBASE="$hm/nixos { users.users.alice.isNormalUser = true; home-manager.useGlobalPkgs = true; }"
 mkdir user && head -c 100 /dev/zero >user/wallpaper.jpg && echo '/* */' >user/waybar.css
 user() {   # user N FILE: the Nth home-manager block of a section, as a module file
   { note_block "$NOTE" "$1" "$2"; } >"user/$3"
 }
 user 'User side with home-manager' 1 main.nix
-hmuser() { echo "{ home-manager.users.alice = { imports = [ $* ]; home.stateVersion = \"26.05\"; }; }"; }
+hmuser() { echo "{ home-manager.users.alice = { imports = [ $* ]; home.stateVersion = \"26.11\"; }; }"; }
 HMM="$SYSM $HMBASE $(hmuser "$W/user/main.nix")"
 check "the system block plus the home-manager block evaluate" evm "$HMM" $TOP
 sed 's/checkConfig = false;/checkConfig = true;/' user/main.nix >user/check.nix

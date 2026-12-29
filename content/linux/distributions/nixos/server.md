@@ -288,7 +288,7 @@ containers.mycontainer = {
   localAddress = "192.168.100.2";
   config = { config, pkgs, ... }: {
     services.nginx.enable = true;
-    system.stateVersion = "26.05";
+    system.stateVersion = "26.11";
   };
 };
 ```

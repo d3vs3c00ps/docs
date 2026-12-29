@@ -50,7 +50,7 @@ check_output "nixos-rebuild --flake with no flake.nix: the note's message" 'coul
 check_output "step 1 evaluates" '"flakes"' nixos_eval --host --block "From a fresh install" 2 nix.settings.experimental-features
 check_output "a second environment.systemPackages in one file is an error" 'already defined' \
   bash -c "nix-instantiate --parse --expr '{ $(note_block "$NOTE" "From a fresh install" 2 | tr '\n' ' ') environment.systemPackages = [ ]; }' 2>&1; true"
-check_output "step 2: nixos-version gives the release" '^26\.05\.' nixos-version
+check_output "step 2: nixos-version gives the release" '^26\.11\.' nixos-version
 check_output "uname -m gives the system" '^(x86_64|aarch64)$' uname -m
 hostname nixos
 cp /repo/tests/nixos/base.nix /etc/nixos/base.nix
@@ -106,7 +106,7 @@ check_output "configurationLimit evaluates" '^20$' nixos_eval --host --block "##
 
 section "Channels"
 check "nix-channel --add (from the note)" bash -ec "$(line "Channels — the traditional way" 1 2)"
-check_output "nix-channel --list (from the note)" 'nixos https://nixos.org/channels/nixos-26.05' bash -ec "$(line "Channels — the traditional way" 1 1)"
+check_output "nix-channel --list (from the note)" 'nixos https://nixos.org/channels/nixos-26.11' bash -ec "$(line "Channels — the traditional way" 1 1)"
 skip "nix-channel --update and switch --upgrade" "download and build a different nixpkgs; the flake steps above cover rebuilds"
 
 section "Daily flake commands"
