@@ -293,4 +293,4 @@ show, that you did not see before?
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
 
-Lesson 5 of 9. Previous: [[linux/distributions/nixos/first-configuration|Your first configuration]]. Next: [[linux/distributions/nixos/find-packages-and-options|Find packages and options]].
+Lesson 5 of 21. Previous: [[linux/distributions/nixos/first-configuration|Your first configuration]]. Next: [[linux/distributions/nixos/find-packages-and-options|Find packages and options]].

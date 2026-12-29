@@ -16,6 +16,7 @@
         systemd.services."autovt@tty1".enable = false;
         documentation.enable = false;
         networking.firewall.enable = lib.mkForce true;
+        environment.stub-ld.enable = lib.mkForce true;
       '';
     })
   ];

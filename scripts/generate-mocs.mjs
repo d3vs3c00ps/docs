@@ -306,6 +306,23 @@ const COURSE = [
       "linux/distributions/nixos/keep-it-running",
     ],
   },
+  {
+    title: "The language, on your machine",
+    lessons: [
+      "dev/nix/values",
+      "dev/nix/names-and-strings",
+      "linux/distributions/nixos/split-configuration",
+      "dev/nix/functions",
+      "dev/nix/function-arguments",
+      "linux/distributions/nixos/own-service",
+      "dev/nix/transform-data",
+      "dev/nix/files-and-laziness",
+      "dev/nix/reading-errors",
+      "linux/distributions/nixos/module-system",
+      "linux/distributions/nixos/write-a-module",
+      "linux/distributions/nixos/module-settings",
+    ],
+  },
 ]
 
 const LESSONS = COURSE.flatMap((part) => part.lessons)

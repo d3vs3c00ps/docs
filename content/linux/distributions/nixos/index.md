@@ -24,6 +24,11 @@ In reading order. The whole course is in [[dev/nix/index|Learn Nix and NixOS]].
 | [[linux/distributions/nixos/first-service\|Your first service]] | how-to | Run a web server on NixOS, open the firewall, find its logs and files, and read a type error |
 | [[linux/distributions/nixos/users-and-ssh\|Users and SSH keys]] | how-to | Create users, log in with an SSH key, turn off passwords over SSH without locking yourself out, and remove a user |
 | [[linux/distributions/nixos/keep-it-running\|Keep the machine running]] | how-to | Install security updates, free the disk without losing the way back, and know what to do when a new release arrives |
+| [[linux/distributions/nixos/split-configuration\|Several files, in Git]] | how-to | Split configuration.nix into one file for each subject, and keep the history of the machine in Git |
+| [[linux/distributions/nixos/own-service\|Your own service]] | how-to | Turn a script into a systemd service and a timer from the NixOS configuration, and fix the command-not-found trap |
+| [[linux/distributions/nixos/module-system\|How NixOS puts the files together]] | how-to | Look inside a running configuration, find who sets an option, and use mkDefault, mkForce and mkIf |
+| [[linux/distributions/nixos/write-a-module\|Write your own module]] | how-to | Turn your service into a module with options, types, defaults and an assertion, so that another machine turns it on with one line |
+| [[linux/distributions/nixos/module-settings\|Settings for any program]] | how-to | Use the settings option of NixOS modules, generate JSON, TOML and INI files from Nix, and let the build check them |
 
 ## Reference notes
 

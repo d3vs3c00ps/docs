@@ -4,8 +4,8 @@ Runs as root on the practice machine (tests/nixos/learn.nix); commands run as al
 Called by lesson.sh. The page's own code blocks are the test:
 
   ```console              each "$ command" runs in one shell, kept for the whole lesson.
-                          The lines below it are the expected output. With none, the
-                          command must succeed. A command that ends with \\ goes on.
+                          The lines below it are the expected output. With none, or
+                          only "…", the command must succeed. A command that ends with \\ goes on.
                           "$ nix repl" opens the REPL that later blocks type into.
   ```text                 "nix-repl> expression", on one line, then the expected answer.
   ```nix title="f.nix"    the file is written, whole. An absolute path is written as root.
@@ -14,7 +14,7 @@ Called by lesson.sh. The page's own code blocks are the test:
   ```nix title="f.nix (add after TEXT)"
                           the lines go after the only line that contains TEXT.
   ```nix title="f.nix (add in TEXT)"
-                          the same, when that line opens a set or a list.
+                          the same, when that line opens a set, a list or a text.
   ```nix title="f.nix (change TEXT)"
                           the lines replace the only line that contains TEXT.
   ```nix title="f.nix (remove)"
@@ -160,8 +160,8 @@ class Reader:
             if len(at) != 1:
                 raise ValueError(f"{len(at)} places in {name} match '{target or lines[0]}'")
             i = at[0]
-            if how in ("add in", "add after") and (how == "add in") != old[i].rstrip().endswith(("{", "[")):
-                raise ValueError(f"'{target}': write 'add in' for a line that opens a set or a list")
+            if how in ("add in", "add after") and (how == "add in") != old[i].rstrip().endswith(("{", "[", "''")):
+                raise ValueError(f"'{target}': write 'add in' for a line that opens a set, a list or a text")
             new = {"add after": [old[i], *lines], "add in": [old[i], *lines], "change": lines, "remove": []}[how]
             text = "\n".join(old[:i] + new + old[i + size:]) + "\n"
         elif how == "add":
@@ -219,7 +219,8 @@ def run_block(reader, b):
             else:
                 out, status = reader.command(cmd)
             shown = [l for l in expected if l.strip()]
-            if not shown:
+            # An error behind a lone "…" would pass unseen: show it on the page, or succeed.
+            if all(l.strip() == "…" for l in shown):
                 report(status == "0", name, f"exit {status}", out)
             else:
                 report(matches(expected, out), name, "the page shows:", *expected, "the command prints:", out)

@@ -263,4 +263,4 @@ Nix for `domain` only.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 2 of 9. Previous: [[dev/nix/practice-setup|Set up your practice machine]]. Next: [[dev/nix/store|The store]].
+Lesson 2 of 21. Previous: [[dev/nix/practice-setup|Set up your practice machine]]. Next: [[dev/nix/store|The store]].

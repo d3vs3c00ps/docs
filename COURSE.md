@@ -13,7 +13,7 @@ English as a second language. Wants to run real servers with NixOS at the end.
 ## A lesson
 
 One page, 30 to 45 minutes. The steps stay under 200 lines; with the exercises, a page
-stays under 320. In this order:
+stays under 320, or 400 when most of it is files to write. In this order:
 
 1. **Opening**: what you can do at the end, in one sentence.
 2. **Start point**: which machine, which files. A lesson never needs a file that only an
@@ -47,7 +47,7 @@ stays under 320. In this order:
   compares every output. Its header lists the kinds of blocks.
 - Show the output the reader will see. Cut long ones with `…`.
 - To change a file, the title says how: `(add after TEXT)`, `(add in TEXT)` for a line that
-  opens a set or a list, `(change TEXT)`, `(remove)`. The words around it say it too.
+  opens a set, a list or a text, `(change TEXT)`, `(remove)`. The words around it say it too.
 - A block that cannot be tested needs `<!-- not tested: reason -->` above it, and the page
   tells the reader what differs.
 - Until the lesson `pinning`: `<nixpkgs>` and the channel. After it: flakes.

@@ -286,4 +286,4 @@ copying.
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
 
-Lesson 9 of 9. Previous: [[linux/distributions/nixos/users-and-ssh|Users and SSH keys]].
+Lesson 9 of 21. Previous: [[linux/distributions/nixos/users-and-ssh|Users and SSH keys]]. Next: [[dev/nix/values|Values]].

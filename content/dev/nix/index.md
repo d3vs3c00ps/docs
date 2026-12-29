@@ -27,6 +27,21 @@ A course for system administrators who do not write software: the Nix language, 
 8. [[linux/distributions/nixos/users-and-ssh|Users and SSH keys]]
 9. [[linux/distributions/nixos/keep-it-running|Keep the machine running]]
 
+## Part 3: The language, on your machine
+
+10. [[dev/nix/values|Values]]
+11. [[dev/nix/names-and-strings|Names and texts]]
+12. [[linux/distributions/nixos/split-configuration|Several files, in Git]]
+13. [[dev/nix/functions|Functions]]
+14. [[dev/nix/function-arguments|Arguments with names]]
+15. [[linux/distributions/nixos/own-service|Your own service]]
+16. [[dev/nix/transform-data|From one list to a whole configuration]]
+17. [[dev/nix/files-and-laziness|Several files, and only what is needed]]
+18. [[dev/nix/reading-errors|Read any Nix error]]
+19. [[linux/distributions/nixos/module-system|How NixOS puts the files together]]
+20. [[linux/distributions/nixos/write-a-module|Write your own module]]
+21. [[linux/distributions/nixos/module-settings|Settings for any program]]
+
 ## Reference notes
 
 | Note | | What it covers |
