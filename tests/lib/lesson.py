@@ -59,8 +59,10 @@ def parse(text):
     """The code blocks: language, title, first line number, text, reason to skip."""
     blocks, block, skip = [], None, None
     for n, raw in enumerate(text.splitlines(), 1):
-        quoted = re.match(r"(\s*>)+ ?", raw)
-        line = raw[quoted.end():] if quoted and (block is None or block["quoted"]) else raw
+        # In a block, remove only its own quote marks: a build log also begins with ">".
+        depth = block["quoted"] if block else 9
+        quoted = re.match(r"(?:\s*>){1,%d} ?" % depth, raw) if depth else None
+        line = raw[quoted.end():] if quoted else raw
         fence = re.match(r"\s*(`{3,})(.*)$", line)
         if block is None:
             m = re.match(r"\s*<!-- not tested: (.*) -->", line)
@@ -73,7 +75,7 @@ def parse(text):
                 lang, _, meta = fence[2].strip().partition(" ")
                 title = re.search(r'title="([^"]*)"', meta)
                 block = dict(lang=lang, title=title and title[1], n=n + 1, lines=[], skip=skip,
-                             quoted=bool(quoted), fence=fence[1])
+                             quoted=quoted[0].count(">") if quoted else 0, fence=fence[1])
                 skip = None
             elif line.strip():
                 skip = None
@@ -182,6 +184,8 @@ def split(lines, prompt):
     more = False
     for i, line in enumerate(lines):
         if line.startswith(prompt):
+            if re.search(r"<<-?['\"]?\w", line):
+                raise ValueError("a here-document: write the file in a block with a title")
             items.append([i, line[len(prompt):], []])
             more = line.endswith("\\")
         elif not items:
@@ -241,6 +245,8 @@ def run_block(reader, b):
 def self_check():
     """The driver must refuse wrong outputs, or every lesson would pass."""
     assert matches(["a", "…", "d"], "a\nb\nc\nd\n") and matches(["a…c"], "abc")
+    log = parse("> ```console\n> $ x\n>   > y\n> ```")[0]
+    assert log["lines"] == ["$ x", "  > y"], log
     assert matches(["…"], "") and matches(["a", ""], "a\n\n")
     assert not matches(["42"], "43") and not matches(["42"], "42\nmore") and not matches(["a", "b"], "a")
     page = "> ```nix title=\"f.nix\"\n> { }\n> ```\n<!-- not tested: why -->\n```console\n$ x\n```\n"

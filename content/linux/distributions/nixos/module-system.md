@@ -380,4 +380,4 @@ then try with `networking.hostName`.
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
 
-Lesson 19 of 21. Previous: [[dev/nix/reading-errors|Read any Nix error]]. Next: [[linux/distributions/nixos/write-a-module|Write your own module]].
+Lesson 19 of 28. Previous: [[dev/nix/reading-errors|Read any Nix error]]. Next: [[linux/distributions/nixos/write-a-module|Write your own module]].

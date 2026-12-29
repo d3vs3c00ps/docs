@@ -346,4 +346,4 @@ machine, then commit.
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
 
-Lesson 12 of 21. Previous: [[dev/nix/names-and-strings|Names and texts]]. Next: [[dev/nix/functions|Functions]].
+Lesson 12 of 28. Previous: [[dev/nix/names-and-strings|Names and texts]]. Next: [[dev/nix/functions|Functions]].

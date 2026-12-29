@@ -366,4 +366,4 @@ of. The next part makes sure that your files give the same machine in two years.
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
 
-Lesson 21 of 21. Previous: [[linux/distributions/nixos/write-a-module|Write your own module]].
+Lesson 21 of 28. Previous: [[linux/distributions/nixos/write-a-module|Write your own module]]. Next: [[dev/nix/pinning|The same version everywhere]].

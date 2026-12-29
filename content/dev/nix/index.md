@@ -42,6 +42,16 @@ A course for system administrators who do not write software: the Nix language, 
 20. [[linux/distributions/nixos/write-a-module|Write your own module]]
 21. [[linux/distributions/nixos/module-settings|Settings for any program]]
 
+## Part 4: Fixed versions, and one place for everything
+
+22. [[dev/nix/pinning|The same version everywhere]]
+23. [[dev/nix/flakes|Flakes]]
+24. [[linux/distributions/nixos/flake-configuration|Your machine as a flake]]
+25. [[linux/distributions/nixos/upgrades-and-data|Upgrades and data]]
+26. [[dev/nix/dev-shells|A shell for each project]]
+27. [[linux/distributions/nixos/home-manager|Your home folder too]]
+28. [[linux/distributions/nixos/workstation-apps|Programs that expect another Linux]]
+
 ## Reference notes
 
 | Note | | What it covers |

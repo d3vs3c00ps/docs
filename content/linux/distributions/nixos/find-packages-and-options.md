@@ -282,4 +282,4 @@ installing it.
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
 
-Lesson 6 of 21. Previous: [[linux/distributions/nixos/generations|Go back to an older system]]. Next: [[linux/distributions/nixos/first-service|Your first service]].
+Lesson 6 of 28. Previous: [[linux/distributions/nixos/generations|Go back to an older system]]. Next: [[linux/distributions/nixos/first-service|Your first service]].

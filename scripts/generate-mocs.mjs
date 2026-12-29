@@ -323,6 +323,18 @@ const COURSE = [
       "linux/distributions/nixos/module-settings",
     ],
   },
+  {
+    title: "Fixed versions, and one place for everything",
+    lessons: [
+      "dev/nix/pinning",
+      "dev/nix/flakes",
+      "linux/distributions/nixos/flake-configuration",
+      "linux/distributions/nixos/upgrades-and-data",
+      "dev/nix/dev-shells",
+      "linux/distributions/nixos/home-manager",
+      "linux/distributions/nixos/workstation-apps",
+    ],
+  },
 ]
 
 const LESSONS = COURSE.flatMap((part) => part.lessons)

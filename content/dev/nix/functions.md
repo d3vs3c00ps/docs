@@ -321,4 +321,4 @@ call: `url (mail "alice")`.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 13 of 21. Previous: [[linux/distributions/nixos/split-configuration|Several files, in Git]]. Next: [[dev/nix/function-arguments|Arguments with names]].
+Lesson 13 of 28. Previous: [[linux/distributions/nixos/split-configuration|Several files, in Git]]. Next: [[dev/nix/function-arguments|Arguments with names]].

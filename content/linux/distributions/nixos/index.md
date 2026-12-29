@@ -29,6 +29,10 @@ In reading order. The whole course is in [[dev/nix/index|Learn Nix and NixOS]].
 | [[linux/distributions/nixos/module-system\|How NixOS puts the files together]] | how-to | Look inside a running configuration, find who sets an option, and use mkDefault, mkForce and mkIf |
 | [[linux/distributions/nixos/write-a-module\|Write your own module]] | how-to | Turn your service into a module with options, types, defaults and an assertion, so that another machine turns it on with one line |
 | [[linux/distributions/nixos/module-settings\|Settings for any program]] | how-to | Use the settings option of NixOS modules, generate JSON, TOML and INI files from Nix, and let the build check them |
+| [[linux/distributions/nixos/flake-configuration\|Your machine as a flake]] | how-to | Move /etc/nixos to a flake in your home folder, rebuild from it, and keep one repository for all your machines |
+| [[linux/distributions/nixos/upgrades-and-data\|Upgrades and data]] | how-to | Update a flake machine, see what changes before you accept it, and move a PostgreSQL database to a new version without losing it |
+| [[linux/distributions/nixos/home-manager\|Your home folder too]] | how-to | Describe your shell, Git and editor settings with home-manager, inside the flake of the machine |
+| [[linux/distributions/nixos/workstation-apps\|Programs that expect another Linux]] | how-to | Why a downloaded program does not start on NixOS, and the four ways to run it - package, nix-ld, FHS shell and Flatpak |
 
 ## Reference notes
 
