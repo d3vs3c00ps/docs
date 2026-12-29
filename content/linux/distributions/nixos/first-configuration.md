@@ -296,4 +296,4 @@ English, `en_GB.UTF-8`, then look at `/etc/locale.conf`.
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
 
-Lesson 4 of 28. Previous: [[dev/nix/store|The store]]. Next: [[linux/distributions/nixos/generations|Go back to an older system]].
+Lesson 4 of 36. Previous: [[dev/nix/store|The store]]. Next: [[linux/distributions/nixos/generations|Go back to an older system]].

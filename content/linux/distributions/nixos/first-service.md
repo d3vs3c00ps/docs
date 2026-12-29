@@ -277,4 +277,4 @@ $ sudo nixos-rebuild switch
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
 
-Lesson 7 of 28. Previous: [[linux/distributions/nixos/find-packages-and-options|Find packages and options]]. Next: [[linux/distributions/nixos/users-and-ssh|Users and SSH keys]].
+Lesson 7 of 36. Previous: [[linux/distributions/nixos/find-packages-and-options|Find packages and options]]. Next: [[linux/distributions/nixos/users-and-ssh|Users and SSH keys]].

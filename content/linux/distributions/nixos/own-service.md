@@ -296,4 +296,4 @@ service once, then try to read the report as `alice`.
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
 
-Lesson 15 of 28. Previous: [[dev/nix/function-arguments|Arguments with names]]. Next: [[dev/nix/transform-data|From one list to a whole configuration]].
+Lesson 15 of 36. Previous: [[dev/nix/function-arguments|Arguments with names]]. Next: [[dev/nix/transform-data|From one list to a whole configuration]].

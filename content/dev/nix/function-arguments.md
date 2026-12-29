@@ -326,4 +326,4 @@ way.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 14 of 28. Previous: [[dev/nix/functions|Functions]]. Next: [[linux/distributions/nixos/own-service|Your own service]].
+Lesson 14 of 36. Previous: [[dev/nix/functions|Functions]]. Next: [[linux/distributions/nixos/own-service|Your own service]].

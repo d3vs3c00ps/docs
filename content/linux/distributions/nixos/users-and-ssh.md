@@ -310,4 +310,4 @@ still there?
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
 
-Lesson 8 of 28. Previous: [[linux/distributions/nixos/first-service|Your first service]]. Next: [[linux/distributions/nixos/keep-it-running|Keep the machine running]].
+Lesson 8 of 36. Previous: [[linux/distributions/nixos/first-service|Your first service]]. Next: [[linux/distributions/nixos/keep-it-running|Keep the machine running]].

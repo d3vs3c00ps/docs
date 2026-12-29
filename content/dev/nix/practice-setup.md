@@ -231,4 +231,4 @@ Choose the one you will use to edit `configuration.nix`.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 1 of 28. Next: [[dev/nix/first-steps|First steps with Nix]].
+Lesson 1 of 36. Next: [[dev/nix/first-steps|First steps with Nix]].

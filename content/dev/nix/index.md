@@ -52,6 +52,17 @@ A course for system administrators who do not write software: the Nix language, 
 27. [[linux/distributions/nixos/home-manager|Your home folder too]]
 28. [[linux/distributions/nixos/workstation-apps|Programs that expect another Linux]]
 
+## Part 5: Make packages
+
+29. [[dev/nix/package-a-script|Package a script]]
+30. [[dev/nix/first-derivation|What a package really is]]
+31. [[dev/nix/package-from-source|Package a program from its source]]
+32. [[dev/nix/package-a-go-program|Package a Go program]]
+33. [[dev/nix/package-a-python-program|Package a Python program]]
+34. [[dev/nix/package-a-binary|Package a program that is already built]]
+35. [[dev/nix/change-a-package|Change a package of nixpkgs]]
+36. [[dev/nix/closures-and-caches|Closures and binary caches]]
+
 ## Reference notes
 
 | Note | | What it covers |

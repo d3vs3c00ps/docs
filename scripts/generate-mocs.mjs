@@ -335,6 +335,19 @@ const COURSE = [
       "linux/distributions/nixos/workstation-apps",
     ],
   },
+  {
+    title: "Make packages",
+    lessons: [
+      "dev/nix/package-a-script",
+      "dev/nix/first-derivation",
+      "dev/nix/package-from-source",
+      "dev/nix/package-a-go-program",
+      "dev/nix/package-a-python-program",
+      "dev/nix/package-a-binary",
+      "dev/nix/change-a-package",
+      "dev/nix/closures-and-caches",
+    ],
+  },
 ]
 
 const LESSONS = COURSE.flatMap((part) => part.lessons)

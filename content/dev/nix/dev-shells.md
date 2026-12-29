@@ -294,4 +294,4 @@ jq-1.…
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 26 of 28. Previous: [[linux/distributions/nixos/upgrades-and-data|Upgrades and data]]. Next: [[linux/distributions/nixos/home-manager|Your home folder too]].
+Lesson 26 of 36. Previous: [[linux/distributions/nixos/upgrades-and-data|Upgrades and data]]. Next: [[linux/distributions/nixos/home-manager|Your home folder too]].

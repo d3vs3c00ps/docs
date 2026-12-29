@@ -295,4 +295,4 @@ becomes a set, where each name has its groups.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 16 of 28. Previous: [[linux/distributions/nixos/own-service|Your own service]]. Next: [[dev/nix/files-and-laziness|Several files, and only what is needed]].
+Lesson 16 of 36. Previous: [[linux/distributions/nixos/own-service|Your own service]]. Next: [[dev/nix/files-and-laziness|Several files, and only what is needed]].
