@@ -18,6 +18,8 @@ Called by lesson.sh. The page's own code blocks are the test:
 
 In an expected output, "…" stands for any text, and a line with only "…" for any lines.
 A block after a line <!-- not tested: reason --> is skipped, with that reason.
+<!-- check: command => text --> runs a command the reader does not see, and wants the text
+in its output. Each error in the table "If you see this" needs one.
 Any other block is an error: nothing on a page goes unchecked by accident.
 """
 
@@ -29,7 +31,7 @@ import sys
 
 MARK = "@@lesson-end@@"
 ANSI = re.compile(r"\x1b\[[0-9;?]*[a-zA-Z]|\x1b\][^\x07]*\x07")
-SECTIONS = ["## Break it", "## Exercises", "## Questions", "## Recap"]
+SECTIONS = ["## Break it", "## If you see this", "## Exercises", "## Questions", "## Recap"]
 USER = "alice"
 
 count = failed = 0
@@ -56,8 +58,11 @@ def parse(text):
         fence = re.match(r"\s*(`{3,})(.*)$", line)
         if block is None:
             m = re.match(r"\s*<!-- not tested: (.*) -->", line)
+            check = re.match(r"\s*<!-- check: (.*) => (.*) -->", line)
             if m:
                 skip = m[1]
+            elif check:
+                blocks.append(dict(lang="check", title=None, n=n, lines=list(check.groups()), skip=None))
             elif fence:
                 lang, _, meta = fence[2].strip().partition(" ")
                 title = re.search(r'title="([^"]*)"', meta)
@@ -117,8 +122,7 @@ class Reader:
         self.sh = Process(["su", "-", USER])
         self.command(f'export SUDO_ASKPASS={askpass} TERM=dumb PAGER=cat; sudo() {{ command sudo -A "$@"; }}')
         self.repl = None
-        # What the lesson practice-setup leaves behind.
-        self.command("mkdir -p ~/.config/nix && echo 'extra-experimental-features = nix-command' >~/.config/nix/nix.conf")
+        self.command("sudo true")  # sudo's first message comes once: not in a lesson's output
 
     def command(self, text):
         # Input from /dev/null: a program must not read the commands that come next.
@@ -184,6 +188,9 @@ def run_block(reader, b):
         report(True, f"{where}: {first.strip()[:60]}", skip=b["skip"])
     elif lang == "mermaid":
         return
+    elif lang == "check":
+        out, _ = reader.command(lines[0])
+        report(lines[1] in out, f"{where}: {lines[1]}", f"$ {lines[0]}", out)
     elif b["title"]:
         name, add, after = re.fullmatch(r"(.*?)( \(add(?: after (.+))?\))?", b["title"]).groups()
         if re.search(r"[ (]", name):
@@ -235,6 +242,13 @@ def main():
     report(not missing, "the lesson has every section", f"missing: {', '.join(missing)}")
     warnings = len(re.findall(r"^> \[!(?:warning|danger)\]", text, re.M))
     report(warnings <= 3, "at most 3 warnings", f"it has {warnings}")
+
+    # The first column of the table holds the errors, as inline code.
+    table = re.search(r"^## If you see this$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    errors = re.findall(r"^\| `([^`]+)`", table[1] if table else "", re.M)
+    checked = [b["lines"][1] for b in parse(text) if b["lang"] == "check"]
+    unchecked = [e for e in errors if e not in checked]
+    report(errors and not unchecked, "each error of the table has a check", *unchecked)
 
     reader = Reader()
     for b in parse(text):

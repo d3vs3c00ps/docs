@@ -290,7 +290,12 @@ const INTROS = {
 
 /** The Nix and NixOS course, in reading order. A path with no note is an error. */
 const COURSE_HOME = "dev/nix"
-const COURSE = []
+const COURSE = [
+  {
+    title: "First steps",
+    lessons: ["dev/nix/practice-setup", "dev/nix/first-steps", "dev/nix/store"],
+  },
+]
 
 const LESSONS = COURSE.flatMap((part) => part.lessons)
 

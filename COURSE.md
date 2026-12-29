@@ -12,7 +12,8 @@ English as a second language. Wants to run real servers with NixOS at the end.
 
 ## A lesson
 
-One page, 120 to 200 lines, 20 to 40 minutes. In this order:
+One page, 30 to 45 minutes. The steps stay under 200 lines; with the exercises, a page
+stays under 320. In this order:
 
 1. **Opening**: what you can do at the end, in one sentence.
 2. **Start point**: which machine, which files. A lesson never needs a file that only an
@@ -21,9 +22,12 @@ One page, 120 to 200 lines, 20 to 40 minutes. In this order:
 4. **Steps**: numbered headings. Each one is: type this, look at this, here is why. One
    new idea per step.
 5. **`## Break it`**: cause a real error on purpose, read it, repair it.
-6. **`## Exercises`**: two or three. Hint and solution are folded callouts.
-7. **`## Questions`**: three short questions, answers folded.
-8. **`## Recap`**: the new words and commands, in one table.
+6. **`## If you see this`**: a table of two or three errors that a typo in this lesson
+   really gives, and what to do. A hidden check reproduces each one; never fake it with
+   `echo`. For a long error, say which line matters.
+7. **`## Exercises`**: two or three. Hint and solution are folded callouts.
+8. **`## Questions`**: three short questions, answers folded.
+9. **`## Recap`**: the new words and commands, in one table.
 
 ## Words
 
@@ -31,6 +35,8 @@ One page, 120 to 200 lines, 20 to 40 minutes. In this order:
 - Explain each Nix word where it first appears, in bold. It then goes in the glossary.
 - Compare with systemd, apt, dnf, Ansible or the shell. Never with a programming language.
 - Never write "simply", "just", "obviously" or "as you know".
+- When a page shows code the reader cannot understand yet, say so: "copy it as it is".
+- "Break it" has one difficulty: the error. No new tool or syntax around it.
 - At most three warnings per page. A warning says what goes wrong and what to do.
 - State what is true now. No history of the page, no "in an earlier version".
 - Original text only. nix.dev and Nix Pills are CC BY-SA: link to them, copy nothing.
