@@ -4,6 +4,7 @@ description: Attribute sets, functions, laziness, let and with, the module syste
 tags: [linux, nixos, nix, language, functional]
 type: concept
 status: complete
+aliases: [linux/distributions/nixos/language]
 ---
 
 # The Nix language
@@ -458,9 +459,9 @@ lib.debug.traceVal someExpression
 
 ## Where to go next
 
-- [[linux/distributions/nixos/derivations]] — what these expressions build
+- [[dev/nix/derivations]] — what these expressions build
 - [[linux/distributions/nixos/basics]] — applying a configuration
 - [[linux/distributions/nixos/server]] — modules in practice
 
 <!-- uplink -->
-Part of [[linux/distributions/nixos/index|NixOS]].
+Part of [[dev/nix/index|Learn Nix and NixOS]].

@@ -4,6 +4,7 @@ description: The build recipe underneath everything — how a store path's hash 
 tags: [linux, nixos, nix, derivations, build, reproducibility]
 type: concept
 status: complete
+aliases: [linux/distributions/nixos/derivations]
 ---
 
 # Derivations
@@ -408,7 +409,7 @@ trusted by signature, which is what the public keys are for: a cache with no key
 
 ## Where to go next
 
-- [[linux/distributions/nixos/language]] — the expressions that evaluate to these
+- [[dev/nix/language]] — the expressions that evaluate to these
 - [[linux/distributions/nixos/basics]] — garbage collection and closures in practice
 - [[security/supply-chain/sbom]] — the same problem, solved differently elsewhere
 
@@ -418,4 +419,4 @@ trusted by signature, which is what the public keys are for: a cache with no key
 - [Zero to Nix: Derivations](https://zero-to-nix.com/concepts/derivations/)
 
 <!-- uplink -->
-Part of [[linux/distributions/nixos/index|NixOS]].
+Part of [[dev/nix/index|Learn Nix and NixOS]].

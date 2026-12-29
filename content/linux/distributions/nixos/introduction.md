@@ -183,8 +183,8 @@ conventional filesystem.
 ## Where to go next
 
 - [[linux/distributions/nixos/basics]] — installing, rebuilding, managing generations
-- [[linux/distributions/nixos/language]] — the Nix language
-- [[linux/distributions/nixos/derivations]] — what a build actually is
+- [[dev/nix/language]] — the Nix language
+- [[dev/nix/derivations]] — what a build actually is
 - [[linux/distributions/nixos/workstation]] · [[linux/distributions/nixos/server]]
 
 <!-- uplink -->

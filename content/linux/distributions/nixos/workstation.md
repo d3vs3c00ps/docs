@@ -312,7 +312,7 @@ environment.systemPackages = [ pkgs.distrobox ];
 - [[linux/distributions/nixos/basics]] — rebuilding and generations
 - [[linux/desktop/sway/nixos]] — a tiling desktop with Sway
 - [[linux/distributions/nixos/testing]] — trying desktop changes in a VM
-- [[linux/distributions/nixos/language]] — the syntax used above
+- [[dev/nix/language]] — the syntax used above
 - [[linux/distributions/nixos/disk-encryption]] — encrypting a laptop
 - [[linux/shell/zsh]] — the shell being configured here
 

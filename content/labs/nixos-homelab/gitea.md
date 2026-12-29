@@ -59,7 +59,7 @@ let cfg = config.lab.server; in
 
 `options` declares a typed setting; `config` uses it. A host that forgets
 `lab.server.address` fails at evaluation with a clear error, not at boot with no
-network. See [[linux/distributions/nixos/language]] for the module system.
+network. See [[dev/nix/language]] for the module system.
 
 The NIC is matched by type (`ether`), so there is no interface option. The
 nameservers are public resolvers.

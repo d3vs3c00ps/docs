@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# note: linux/distributions/nixos/derivations.md
+# note: dev/nix/derivations.md
 # env: nixos
 # timeout: 1800
 # Runs on the base NixOS system: nix, the store, /run/current-system. Packages come
@@ -7,7 +7,7 @@
 source "$NOTES_ROOT/tests/lib/assert.sh"
 source "$NOTES_ROOT/tests/lib/nixos.sh"
 
-NOTE=linux/distributions/nixos/derivations
+NOTE=dev/nix/derivations
 cd "$(mktemp -d)"
 SYS=$(nix eval --impure --raw --expr builtins.currentSystem)
 

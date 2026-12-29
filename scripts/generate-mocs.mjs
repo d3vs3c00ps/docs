@@ -16,6 +16,9 @@
  * a full breadcrumb chain would give `kubernetes/index` an in-degree of 158 and just
  * move the lump somewhere else.
  *
+ * Notes listed in COURSE are lessons: they have an order, across two folders. Their
+ * footer also links to the previous and next lesson, and COURSE_HOME shows them all.
+ *
  * The framing prose for each section is held here in INTROS — the part a generated
  * listing cannot supply. Existing index.md files that were hand-written are left
  * alone unless they carry the generated marker, so a MOC can always be taken over by
@@ -138,6 +141,11 @@ const INTROS = {
   automation: {
     title: "Automation",
     blurb: "Configuration management: Ansible in depth, and running it centrally.",
+  },
+  "dev/nix": {
+    title: "Learn Nix and NixOS",
+    blurb:
+      "A course for system administrators who do not write software: the Nix language, packages and NixOS machines, one small step at a time. Each lesson is tested. Start at the first one.",
   },
   dev: {
     title: "Development",
@@ -280,6 +288,27 @@ const INTROS = {
   },
 }
 
+/** The Nix and NixOS course, in reading order. A path with no note is an error. */
+const COURSE_HOME = "dev/nix"
+const COURSE = []
+
+const LESSONS = COURSE.flatMap((part) => part.lessons)
+
+/** "Lesson 2 of 9. Previous: … Next: …" for a lesson, or nothing for another note. */
+function courseNav(path) {
+  const i = LESSONS.indexOf(path)
+  if (i === -1) return ""
+  const link = (p) => `[[${p}|${noteTitle(p)}]]`
+  const nav = [`\n\nLesson ${i + 1} of ${LESSONS.length}.`]
+  if (i > 0) nav.push(`Previous: ${link(LESSONS[i - 1])}.`)
+  if (i < LESSONS.length - 1) nav.push(`Next: ${link(LESSONS[i + 1])}.`)
+  return nav.join(" ")
+}
+
+function noteTitle(path) {
+  return parseFrontmatter(readFileSync(join(ROOT, `${path}.md`), "utf8"))?.title ?? path
+}
+
 const TYPE_LABEL = {
   concept: "concept",
   howto: "how-to",
@@ -412,16 +441,43 @@ function build(folder) {
     out.push("")
   }
 
-  if (notes.length) {
-    if (subfolders.length) out.push("## Notes in this section")
+  const table = (rows) => {
     out.push("")
     out.push("| Note | | What it covers |")
     out.push("| --- | --- | --- |")
-    for (const n of notes) {
+    for (const n of rows) {
       const label = TYPE_LABEL[n.type] ?? n.type
       out.push(`| [[${n.path}\\|${n.title}]] | ${label} | ${n.description} |`)
     }
     out.push("")
+  }
+
+  if (rel === COURSE_HOME) {
+    for (const [i, part] of COURSE.entries()) {
+      out.push(`## Part ${i + 1}: ${part.title}`)
+      out.push("")
+      for (const p of part.lessons) out.push(`${LESSONS.indexOf(p) + 1}. [[${p}|${noteTitle(p)}]]`)
+      out.push("")
+    }
+  }
+
+  const lessons = notes
+    .filter((n) => LESSONS.includes(n.path))
+    .sort((a, b) => LESSONS.indexOf(a.path) - LESSONS.indexOf(b.path))
+  const others = notes.filter((n) => !LESSONS.includes(n.path))
+
+  if (lessons.length && rel !== COURSE_HOME) {
+    out.push("## Course lessons")
+    out.push("")
+    out.push(
+      `In reading order. The whole course is in [[${COURSE_HOME}/index|${mocTitle(COURSE_HOME)}]].`,
+    )
+    table(lessons)
+  }
+  if (others.length) {
+    if (lessons.length) out.push("## Reference notes")
+    else if (subfolders.length) out.push("## Notes in this section")
+    table(others)
   }
 
   if (notes.some((n) => n.derived)) {
@@ -481,7 +537,8 @@ for (const folder of folders) {
   for (const entry of notesNeedingUplink(folder)) {
     const abs = join(folder, entry)
     const existing = readFileSync(abs, "utf8")
-    const updated = withUplink(existing, link)
+    const path = relative(ROOT, abs).split("\\").join("/").replace(/\.md$/, "")
+    const updated = withUplink(existing, link + courseNav(path))
     if (existing === updated) continue
     if (check) {
       console.error(`uplink out of date: ${abs}`)

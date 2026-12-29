@@ -374,10 +374,10 @@ nix.settings.auto-optimise-store = true;      # hardlink identical files
 
 ## Where to go next
 
-- [[linux/distributions/nixos/language]] — the Nix language
+- [[dev/nix/language]] — the Nix language
 - [[linux/distributions/nixos/server]] — services and deployment
 - [[linux/distributions/nixos/workstation]] — desktop and home-manager
-- [[linux/distributions/nixos/derivations]] — what a build actually is
+- [[dev/nix/derivations]] — what a build actually is
 - [[linux/distributions/nixos/testing]] — VMs, VM tests and images before you switch
 - [[linux/distributions/nixos/automated-install]] — installing servers with no manual steps
 
