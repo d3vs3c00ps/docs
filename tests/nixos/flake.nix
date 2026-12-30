@@ -13,7 +13,7 @@
     impermanence.inputs.nixpkgs.follows = "nixpkgs";
     impermanence.inputs.home-manager.follows = "home-manager";
     # The practice machine of the course (learn.nix). Only its files are used.
-    nix-lab.url = "github:d3vs3c00ps/nix-lab/nix-course";
+    nix-lab.url = "github:d3vs3c00ps/nix-lab";
     nix-lab.flake = false;
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";

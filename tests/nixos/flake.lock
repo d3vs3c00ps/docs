@@ -47,16 +47,15 @@
     "nix-lab": {
       "flake": false,
       "locked": {
-        "lastModified": 1798543891,
-        "narHash": "sha256-zoWqGzaiyzgh9NWRQtEtHYx2473xyB5D+mB+LzOeRKg=",
+        "lastModified": 1798631645,
+        "narHash": "sha256-PBuqfWGpw4zlYt24e+uAHLAFNA/Oo2+Vt8JkmMZRYCw=",
         "owner": "d3vs3c00ps",
         "repo": "nix-lab",
-        "rev": "cd7fc6ca20d9fe1af8b64e26f899b53dd464de99",
+        "rev": "a61fd7a14d850829325a5b20f1b0e4a3ca09bf3e",
         "type": "github"
       },
       "original": {
         "owner": "d3vs3c00ps",
-        "ref": "nix-course",
         "repo": "nix-lab",
         "type": "github"
       }
