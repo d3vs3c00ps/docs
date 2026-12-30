@@ -66,9 +66,14 @@ The ISO is a boot medium, not an artifact. The flake is the artifact.
 | woodpecker | 192.168.64.11 | 2 / 2 GB / 30 GB | CI |
 | k8s-01 | 192.168.64.20 | 2 / 4 GB / 20 GB | Kubernetes control plane |
 | k8s-02, k8s-03 | 192.168.64.21, .22 | 2 / 4 GB / 20 GB | Kubernetes workers |
+| workstation | 192.168.64.30 | 4 / 8 GB / 40 GB | GNOME desktop for tests, in a vfkit window |
+| course-01 | 192.168.64.40 | 2 / 3 GB / 20 GB | Practice machine of [[dev/nix/index\|the Nix and NixOS course]] |
+| course-02 | 192.168.64.41 | 2 / 2 GB / 20 GB | The same, for lessons with two machines |
+
+The last three start only when you name them.
 
 All VMs are `aarch64-linux`. The disk is `/dev/vda`. The MAC addresses are
-`52:54:00:00:00:10`, `:11`, `:20`, `:21`, `:22`.
+`52:54:00:00:00:` and the last part of the IP: `:10` for `gitea`.
 
 ## Network
 
@@ -79,13 +84,13 @@ All VMs join one vmnet network, `192.168.64.0/24`:
 | --- | --- |
 | `.1` | The Mac, and the gateway |
 | from `.2` | DHCP leases (the installer ISO gets one) |
-| `.10`, `.11`, `.20` - `.22` | Static IPs of the servers |
+| `.10` to `.41` | Static IPs, in the table above |
 
 The static servers are below the DHCP pool only by convention: leases start at `.2`.
 
 Plain `virtio-net,nat` in vfkit does not work here: it isolates the guests from each
 other (ARP between VMs failed). `vmnet-run` gives every VM a descriptor (`fd=4`) on
-the same vmnet network instead. See vfkit. Servers use systemd-networkd and match the NIC by
+the same vmnet network instead. See [[dev/vfkit]]. Servers use systemd-networkd and match the NIC by
 type, so the NIC name does not matter.
 
 Names come from one module, written into `/etc/hosts` on every machine. The domain
@@ -113,8 +118,10 @@ the Gitea and Woodpecker names too, see [[labs/nixos-homelab/woodpecker]].
 ## Commands
 
 ```text
-lab/lab.sh [--regen-secrets] iso | up [host...] | install [--force] <host> | deploy <host>
-           | start | stop | ip | ssh <host> [cmd] | smoke [host...] | destroy <host>
+lab/lab.sh [--regen-secrets] iso | up [host...] | install [--force] <host>
+           | installer [--force] <host> | deploy <host>
+           | start | stop | ip | ssh <host> [cmd] | smoke [host...]
+           | snapshot <host> [name] | restore <host> [name] | kubeconfig | destroy <host>
 ```
 
 | Command | What it does |
@@ -122,13 +129,20 @@ lab/lab.sh [--regen-secrets] iso | up [host...] | install [--force] <host> | dep
 | `iso` | Build the installer ISO in the container |
 | `up [host...]` | Install every host (or those named) that has no VM yet |
 | `install <host>` | Install one host. `--force` erases an existing one |
+| `installer <host>` | Boot an empty VM on the ISO, ready for `nixos-anywhere`, and print its address |
 | `deploy <host>` | `nixos-rebuild switch` from the container to a running host |
 | `start`, `stop` | Boot a host from its disk, or power it off over SSH |
 | `ip`, `ssh <host> [cmd]` | Show the static IP, or run SSH as root |
 | `smoke [host...]` | Check SSH, hostname, systemd state, DNS, ping between hosts |
+| `snapshot`, `restore <host>` | Copy the disk with `cp -c`, or go back to that copy. On the same drive: not a backup |
+| `kubeconfig` | Write `secrets/kubeconfig`, for `kubectl` on the Mac |
 | `destroy <host>` | Delete a VM and its disk, after you type its name |
 
-`up` and `install` never touch a host that already has a `lab/state/<host>` folder.
+`up`, `install` and `installer` never touch a host that already has a `lab/state/<host>`
+folder.
+
+The disks can live on an external APFS drive: make `lab/state` a link to a folder there.
+When the drive is not connected, `lab.sh` stops with an error.
 
 ```bash
 lab/lab.sh up gitea woodpecker k8s-01 k8s-02 k8s-03
@@ -165,8 +179,9 @@ nix-lab/
 │   ├── lab-hosts.nix      # the IP plan
 │   ├── server.nix         # headless hosts: static IP, public DNS, root SSH by key
 │   ├── disk-vm.nix        # disko: GPT, 512M ESP, ext4 root on /dev/vda
-│   └── k8s.nix            # Kubernetes node
-├── hosts/                 # gitea, woodpecker, k8s-01..03, installer
+│   ├── k8s.nix            # Kubernetes node
+│   └── course/            # the practice machine, without the modules above
+├── hosts/                 # one folder per machine, and the installer
 └── k8s/                   # Helm values for Cilium and CoreDNS
 ```
 
@@ -191,6 +206,11 @@ There is no `system = ...` argument: `common.nix` sets
 `hardware-configuration.nix` sets it again.
 
 ## What was checked on vfkit
+
+The flake is on NixOS 26.11. On this release, `workstation` passes `lab.sh smoke`, and the
+lessons of the course ran on `course-01` and `course-02`. The five servers are only evaluated: the checks below are
+from NixOS 26.05. Kubernetes stays on 1.36, from a second nixpkgs input, because no stable
+Cilium supports 1.37.
 
 - 5 hosts installed, and `lab.sh smoke` passes.
 - Woodpecker server and agent are active, with decrypted secrets, and reach Gitea.

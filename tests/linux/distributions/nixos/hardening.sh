@@ -6,6 +6,8 @@
 source "$NOTES_ROOT/tests/lib/assert.sh"
 source "$NOTES_ROOT/tests/lib/nixos.sh"
 
+NOTE=linux/distributions/nixos/hardening
+
 section "What is harder: the store is world-readable"
 unit=$(readlink -f /etc/systemd/system/myapp.service)
 assert_match "the unit file is in /nix/store" '^/nix/store/' "$unit"
@@ -20,6 +22,15 @@ for kv in 'passwordauthentication no' 'permitrootlogin no' 'kbdinteractiveauthen
 done
 check_output "alice exists, in wheel" 'wheel' id -nG alice
 check_output "execWheelOnly: only root and wheel may run sudo" '^4510 root wheel$' stat -c '%a %U %G' /run/wrappers/bin/sudo
+# The lockout: with no password file, a key opens the session but not sudo.
+as_alice() { runuser -u alice -- bash -c "echo '$1' | /run/wrappers/bin/sudo -k -S id -u" 2>/dev/null; }
+check_output "without the password file, alice has no password" '^alice:!' grep '^alice:' /etc/shadow
+check_fails "and cannot use sudo" as_alice Str0ng-one
+make=$(note_block "$NOTE" "SSH and access" 2 | sed 's/^> \{0,1\}//; s/sudo //g; s/mkpasswd/mkpasswd Str0ng-one/')
+check "the note's commands make the file" nix shell nixpkgs#mkpasswd --command bash -ec "$make"
+check_output "readable by root only" '^600 root$' stat -c '%a %U' /var/lib/secrets/alice-password
+/run/current-system/activate >/dev/null 2>&1 || true
+check_output "after the next activation, sudo works for alice" '^0$' as_alice Str0ng-one
 # mutableUsers = false: what useradd does, and what the next activation does to it.
 out=$(useradd bob 2>&1) && added=yes || added=no
 assert_eq "useradd still works with mutableUsers = false (the note said it stops)" yes "$added"

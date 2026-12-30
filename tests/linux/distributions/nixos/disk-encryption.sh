@@ -86,21 +86,3 @@ out=$(nix eval --raw --impure --expr "$text")
 assert_match "inserted into a text, the path is copied to the store" '^/nix/store/[a-z0-9]{32}-ssh_host_ed25519_key$' "$out"
 check_output "readable by everyone there" '^-r--r--r--' ls -l "$out"
 skip "unlocking at boot over SSH" "needs a booted initrd; a VM test, CI only"
-
-section "Impermanence"
-check_output "without the module, environment.persistence does not exist" "option .environment.persistence. does not exist" \
-  ev_err --block "## Impermanence" 1 system.build.toplevel.drvPath
-imp=$(nix eval --impure --raw --expr '(builtins.getFlake "path:/repo/tests/nixos").inputs.impermanence.outPath')
-# shellcheck disable=SC2089,SC2090 # the quotes are for Nix, not for the shell
-NIXOS_MODULE="{ notes, ... }: { imports = [ $imp/nixos.nix (notes.module \"## Impermanence\" 1) ]; }"
-# shellcheck disable=SC2090
-export NIXOS_MODULE
-check_output "with the impermanence module, root is a tmpfs" '"tmpfs"' nixos_eval --host 'fileSystems."/".fsType'
-mounts=$(nix eval --impure --json --expr "
-  let c = ((builtins.getFlake \"path:/repo/tests/nixos\").lib.system {
-    container = false; note = \"$NIXOS_NOTE\"; module = $NIXOS_MODULE; }).config;
-  in map (m: { inherit (m) what where; }) (c.boot.initrd.systemd.mounts ++ c.systemd.mounts)" 2>&1)
-assert_match "and /var/log is bind-mounted from /persist" '"what":"(/sysroot)?/persist/var/log","where":"(/sysroot)?/var/log"' "$mounts"
-check_output "/persist is mounted in the initrd" '^true$' nixos_eval --host 'fileSystems."/persist".neededForBoot'
-check "the whole system evaluates" nixos_eval --host system.build.toplevel.drvPath
-unset NIXOS_MODULE

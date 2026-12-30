@@ -17,6 +17,10 @@ reboot, and two versions of a package can coexist without conflict — because t
 package manager was designed around those properties rather than acquiring them
 later.
 
+> [!tip] To learn it step by step
+> This page says what NixOS is. [[dev/nix/index|The course]] teaches it, from nothing to
+> your own servers: start at [[dev/nix/practice-setup|lesson 1]].
+
 ## The one idea everything follows from
 
 Packages do not go in `/usr/bin`. They go in the **Nix store**, at a path derived
@@ -81,6 +85,8 @@ One file describes the machine:
     };
   };
 
+  networking.firewall.allowedTCPPorts = [ 80 443 ];   # closed by default
+
   security.acme = {                  # required by enableACME
     acceptTerms = true;
     defaults.email = "your.name@example.com";
@@ -104,7 +110,8 @@ sudo nixos-rebuild switch
 > [[linux/distributions/nixos/basics#Channels or flakes]].
 
 That configuration produces a machine with SSH hardened, nginx configured, TLS
-certificates obtained from Let's Encrypt, and a user with a key. There is no separate
+certificates obtained from Let's Encrypt, and a user with a key. Let's Encrypt connects to
+port 80 to check the domain, so without the firewall line there is no certificate. There is no separate
 tool, no playbook, and no drift — the file *is* the system.
 
 ## Generations

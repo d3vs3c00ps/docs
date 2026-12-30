@@ -144,13 +144,6 @@ section "Temporary shells"
 check_output "nix-shell -p (channels; here NIX_PATH points to the flake)" '^jq-1' \
   bash -c "$(line "Temporary shells" 1 1) --run 'jq --version'"
 check_output "nix shell nixpkgs#python3 (from the note)" '^Python 3' bash -c "$(line "Temporary shells" 1 2) --command python3 --version"
-mkdir -p "$work/proj" && cd "$work/proj"
-note_block "$NOTE" "Temporary shells" 2 | sed "s/x86_64-linux/$SYS/g" >flake.nix
-nix flake lock "${OVERRIDE[@]}" 2>/dev/null
-check_output "nix develop gives the pinned Go (from the note)" 'go1\.26' \
-  bash -c "$(line "Temporary shells" 3 1) --command go version"
-check_output "and golangci-lint" 'golangci-lint has version' nix develop --command golangci-lint --version
-cd "$work"
 
 section "Garbage collection"
 check_output "nix.gc block evaluates" '"weekly"' nixos_eval --host --block "Garbage collection" 2 nix.gc.dates

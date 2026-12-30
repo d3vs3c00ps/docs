@@ -262,7 +262,7 @@ project tracks across distributions.
 > For supply chain purposes that first guarantee is still the valuable one — it is
 > the same property an SBOM tries to reconstruct after
 > the fact, except here it is intrinsic. See
-> cosign-advanced on provenance.
+> [[security/supply-chain/cosign-advanced]] on provenance.
 
 ## Closures
 

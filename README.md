@@ -22,6 +22,7 @@ An [Obsidian](https://obsidian.md) vault in `content/`, published with
 │   ├── lint-content.mjs     the regression net; runs in CI
 │   └── test-notes.sh        runs tests/, one test per note
 ├── tests/            note tests, test environments, the runner image
+├── COURSE.md         rules for the lessons of the Nix and NixOS course
 ├── CLAUDE.md         conventions, hard rules, sanitisation policy
 ├── MIGRATION.md      inventory and per-file mapping from the old MkDocs site
 ├── OBSIDIAN.md       vault setup: theme, plugins, graph, what git tracks

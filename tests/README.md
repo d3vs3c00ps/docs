@@ -141,6 +141,7 @@ is needed on your machine: builds run in the `nix` image, with the Nix store in 
 | --- | --- | --- |
 | Services, users, files, firewall, systemd units | `# env: nixos`: the system boots in Docker, the test runs inside | here |
 | What an option does, or that a block fails to build | `nixos_eval` from a `nixos` test | here |
+| A course lesson | `source lib/lesson.sh`: the page is the test, see `lib/lesson.py` | here |
 | Kernel, sysctls, initrd, boot, disks | a NixOS VM test (`runNixOSTest`) from a `# env: nix` test | a Linux host with KVM, or the manual CI run (`env=nix`) |
 
 A test's module takes the note's blocks with `notes.module "Heading" N`, the same

@@ -152,8 +152,8 @@ du -h disk.raw               # real size on disk
 ls -lh disk.raw              # size the guest sees
 ```
 
-There are no snapshots in vfkit. A stopped VM's `cp -c` is a good enough copy. A raw
-disk cannot be shrunk.
+There are no snapshots in vfkit. A stopped VM's `cp -c` is a good enough copy, and it is what
+`lab.sh snapshot` does. A raw disk cannot be shrunk.
 
 The EFI variable store matters: it holds the boot entry written by the installer. If
 you delete it, the VM may boot the ISO again or drop to the firmware shell.

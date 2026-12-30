@@ -46,7 +46,7 @@ Wayland is the default in current GNOME and Plasma.
 For a tiling desktop, **Sway** is the stable choice: it reads an i3 config, changes
 slowly, and has mature NixOS and home-manager modules. Hyprland moves fast and has
 broken configs between releases; niri (scrolling tiling) is good but younger. The
-full setup is in nixos.
+full setup is in [[linux/desktop/sway/nixos]].
 
 ```nix
 programs.sway = {
@@ -138,7 +138,7 @@ build stops and the error names the package to add.
 > `services.power-profiles-daemon.enable = false`.
 
 `services.fwupd` matters more than it looks — it is how you get the Secure Boot
-`db` updates discussed in secure-boot.
+`db` updates discussed in [[security/boot-integrity/secure-boot]].
 
 ## home-manager
 
@@ -152,6 +152,23 @@ home-manager = {
   inputs.nixpkgs.follows = "nixpkgs";
 };
 ```
+
+An input does nothing alone. Add `home-manager` to the arguments of `outputs`, and its
+module to the machine:
+
+```nix
+# in the modules of nixosSystem
+modules = [
+  ./configuration.nix
+  home-manager.nixosModules.home-manager
+  {
+    home-manager.useGlobalPkgs = true;        # the pkgs of the system
+    home-manager.useUserPackages = true;
+  }
+];
+```
+
+[[linux/distributions/nixos/home-manager]] does it step by step. Then, for each user:
 
 ```nix
 {
@@ -189,7 +206,7 @@ home-manager = {
 }
 ```
 
-See git-conventions and zsh for what those settings mean —
+See [[dev/git-conventions]] and [[linux/shell/zsh]] for what those settings mean —
 including why this configuration deliberately uses individual plugins and a standalone
 prompt rather than a framework like Oh My Zsh.
 
@@ -207,42 +224,11 @@ prompt rather than a framework like Oh My Zsh.
 
 ## Development shells
 
-The feature that most justifies the whole exercise. Per project, in `flake.nix`:
+The feature that most justifies the whole exercise: `nix develop` gives every contributor
+the same tool versions, pinned by the lockfile, with nothing installed globally. See
+[[dev/nix/dev-shells]].
 
-```nix
-{
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-
-  outputs = { self, nixpkgs }:
-    let
-      system = "x86_64-linux";
-      pkgs = nixpkgs.legacyPackages.${system};
-    in {
-      devShells.${system}.default = pkgs.mkShell {
-        packages = with pkgs; [
-          go_1_26
-          golangci-lint
-          postgresql_16
-          kubectl
-        ];
-
-        shellHook = ''
-          export DATABASE_URL="postgres://localhost/dev"
-          echo "Go $(go version | cut -d' ' -f3)"
-        '';
-      };
-    };
-}
-```
-
-```bash
-nix develop
-```
-
-Every contributor gets identical tool versions, pinned by the lockfile, with nothing
-installed globally.
-
-With [direnv](https://direnv.net/), it happens on `cd`:
+With [direnv](https://direnv.net/), the shell opens on `cd`:
 
 ```nix
 programs.direnv = {
@@ -251,14 +237,11 @@ programs.direnv = {
 };
 ```
 
-```bash
-echo "use flake" > .envrc && direnv allow
-```
-
 ## Running binaries that expect a normal filesystem
 
 The workstation pain point. There is no `/usr/lib`, so a downloaded binary fails
-immediately.
+immediately. [[linux/distributions/nixos/workstation-apps]] shows the error and each repair,
+step by step. In short:
 
 **`nix-ld`** is the general answer — it provides the dynamic loader that
 unpackaged binaries look for:

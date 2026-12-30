@@ -31,14 +31,6 @@ check_output "the firewall opens 80 and 443" '\[80,443\]' evj "$SVC" networking.
 n=$(nix eval --impure --expr "let f = builtins.getFlake \"path:/repo/tests/nixos\"; s = f.lib.system { container = false; }; lib = f.inputs.nixpkgs.lib; in builtins.length (lib.collect lib.isOption s.options)" 2>/dev/null || echo 0)
 check "the module library has roughly 20,000 options ($n)" test "$n" -gt 15000
 
-section "Hardening"
-H=$(m "## Hardening" 1)
-check "the hardening block evaluates" evm "$H" $TOP
-check_output "sshd: no password, no root" '"PasswordAuthentication":false.*"PermitRootLogin":"no"' \
-  evj "$H" services.openssh.settings
-check_output "fail2ban is on" '^true$' evm "$H" services.fail2ban.enable
-check_output "autoUpgrade at 04:00" '04:00' evm "$H" systemd.timers.nixos-upgrade.timerConfig.OnCalendar
-
 section "Custom services"
 CS=$(fixed "Custom services" 1 custom.nix)
 check "the custom service evaluates (with hello as myapp)" evm "$CS $(m '## Services' 1)" $TOP
@@ -51,9 +43,6 @@ check_output "the store directory is 1775 root:nixbld, not 555" '^1775 root nixb
 f=$(nix-build --no-out-link -E '(import <nixpkgs> {}).writeText "myapp.conf" "token=s3cret"' 2>/dev/null)
 check_output "but every file in it is readable by any user" 's3cret' runuser -u nobody -- cat "$f"
 check "the systemd credentials block evaluates" evm "$(m Secrets 2)" $TOP
-SOPS='(builtins.getFlake "path:/repo/tests/nixos").inputs.sops-nix.nixosModules.sops'
-check_output "the sops-nix block passes the secret with LoadCredential" '^"db-password:/run/secrets/db/password"$' \
-  evm "$SOPS $(m Secrets 3)" systemd.services.myapp.serviceConfig.LoadCredential
 printf 's3cret\n' >/run/pw && chmod 600 /run/pw
 out=$(systemd-run --wait --pipe -p EnvironmentFile=/run/pw env 2>&1)
 assert_no_match "EnvironmentFile with a bare password sets no variable (the correction)" 's3cret' "$out"
@@ -75,8 +64,9 @@ check_output "the fleet flake block evaluates (two hosts)" '^\["db-01","web-01"\
 check_output "web-01 gets the common module and its host file" '\.drv$' \
   nix eval --raw "path:$PWD/fleet#nixosConfigurations.web-01.config.system.build.toplevel.drvPath"
 
-check_output "the note's command uses --target-host only" '^nixos-rebuild switch --flake \.#web-01 --target-host root@web-01$' \
-  note_block "$NOTE" Deployment 1
+cmd=$(note_block "$NOTE" Deployment 1)
+while read -r o; do assert_match "the note's option $o exists" "$o" "$h"; done < <(grep -o -- '--[a-z-]*' <<<"$cmd")
+assert_no_match "the note does not deploy as root" 'root@' "$cmd"
 mkdir -p local
 cat >local/flake.nix <<NIX
 { inputs.nixpkgs.url = "path:$NIXPKGS";

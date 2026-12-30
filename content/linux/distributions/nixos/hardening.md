@@ -23,7 +23,7 @@ about.
 
 That last point is the underrated one. Incident response on a conventional server
 means deciding what was tampered with. On NixOS, `nixos-rebuild` from a known-good
-commit produces a system whose every binary is bit-identical to the reference.
+commit on a new disk gives the same system again, from the same recipes and inputs.
 
 ## What is harder
 
@@ -59,11 +59,9 @@ paths and files that do not exist here, and CIS-style tooling checks for
       X11Forwarding = false;
       MaxAuthTries = 3;
       AllowUsers = [ "alice" ];
+      ClientAliveInterval = 300;
+      ClientAliveCountMax = 2;
     };
-    extraConfig = ''
-      ClientAliveInterval 300
-      ClientAliveCountMax 2
-    '';
   };
 
   users.mutableUsers = false;         # users only exist if declared
@@ -71,6 +69,7 @@ paths and files that do not exist here, and CIS-style tooling checks for
   users.users.alice = {
     isNormalUser = true;
     extraGroups = [ "wheel" ];
+    hashedPasswordFile = "/var/lib/secrets/alice-password";   # for sudo
     openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAA... your.name@example.com" ];
   };
 
@@ -85,11 +84,23 @@ paths and files that do not exist here, and CIS-style tooling checks for
 > With it, the user list is exactly what the configuration says. `useradd` and
 > `passwd` still run, but every activation undoes them: the next rebuild or reboot
 > removes an account added by hand and puts declared passwords back. That is a strong
-> control against persistence. It also means you must declare a hashed password or a
-> key for every account you need, including in the installer.
+> control against persistence. It also means you must declare a key for every account
+> that logs in, and a password for every account that uses `sudo`.
+
+> [!danger] Without the password file, nobody can become root
+> The key lets `alice` log in, but `sudo` asks for a password, and `alice` has none. Root
+> cannot log in either. NixOS builds this configuration without a warning, and the only
+> way back is an older generation in the boot menu. Make the file **before** you switch:
 >
-> Set `users.users.alice.hashedPasswordFile` rather than `hashedPassword`, to keep the
-> hash out of the store.
+> ```bash
+> sudo install -d -m 700 /var/lib/secrets
+> mkpasswd | sudo tee /var/lib/secrets/alice-password >/dev/null
+> sudo chmod 600 /var/lib/secrets/alice-password
+> ```
+>
+> Then use `nixos-rebuild test`, open a **second** SSH session, and try `sudo true` in it.
+> `hashedPasswordFile` keeps the hash out of the store. `hashedPassword` would put it
+> there. [[linux/distributions/nixos/sops|sops-nix]] can provide the file.
 
 > [!note] `useradd` and `passwd` still run
 > Both succeed, and the change lasts until the next activation.

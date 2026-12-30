@@ -27,6 +27,7 @@ export NIXOS_MODULE
 NIXOS_MODULE=$(intro_module "")
 check_output "the configuration evaluates to a system" '\.drv"$' nixos_eval --host system.build.toplevel.drvPath
 check_output "nginx gets the virtual host, with ACME" '^true$' nixos_eval --host 'services.nginx.virtualHosts."example.com".enableACME'
+check_output "the firewall opens the two ports of the site" '80,443' nixos_eval --host networking.firewall.allowedTCPPorts
 check_output "SSH passwords are off" '^false$' nixos_eval --host services.openssh.settings.PasswordAuthentication
 check_output "alice is in wheel" 'wheel' nixos_eval --host users.users.alice.extraGroups
 # The correction: without security.acme, enableACME does not build.

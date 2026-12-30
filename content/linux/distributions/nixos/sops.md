@@ -44,22 +44,26 @@ templates). This note covers sops-nix; the concepts transfer.
 
 ### Keys
 
-Derive an age recipient from your own SSH key and from each host's key:
+You (the editor) are a recipient, and each host is one:
 
 ```bash
-# You (the editor) — needs the *private* key to also derive the decryption half
-nix run nixpkgs#ssh-to-age -- -private-key \
-  -i ~/.ssh/id_ed25519 > ~/.config/sops/age/keys.txt
+# You: your SSH public key, as it is. sops opens the files with ~/.ssh/id_ed25519
+cat ~/.ssh/id_ed25519.pub
 
-# Your public recipient (what goes into .sops.yaml)
-ssh-to-age < ~/.ssh/id_ed25519.pub
-
-# A host's recipient, without logging in
-ssh-keyscan -t ed25519 web-01 | ssh-to-age
+# A host: its SSH host key, converted to an age recipient, without logging in
+ssh-keyscan -t ed25519 web-01 | nix run nixpkgs#ssh-to-age
 ```
 
-`~/.config/sops/age/keys.txt` is where the `sops` CLI looks for decryption keys by
-default. The hosts need nothing: their SSH host key already exists.
+Both lines go into `.sops.yaml`. The hosts need nothing: their SSH host key already
+exists. `ssh-keyscan` trusts the network: compare the key with the one on the host.
+
+> [!warning] Do not convert your own key when it has a passphrase
+> `ssh-to-age -private-key -i ~/.ssh/id_ed25519 > ~/.config/sops/age/keys.txt` is a common
+> recipe. It writes the key **without** its passphrase: whoever reads `keys.txt` opens every
+> secret. With the SSH public key as the recipient, sops asks for the passphrase each time.
+>
+> A separate key, made with `age-keygen -o ~/.config/sops/age/keys.txt`, is also in clear
+> text. It is right for a machine with an encrypted disk, and for CI.
 
 ### `.sops.yaml`
 
@@ -67,7 +71,7 @@ This file tells the `sops` CLI which recipients encrypt which files:
 
 ```yaml
 keys:
-  - &admin age1admin...
+  - &admin ssh-ed25519 AAAA... alice
   - &web-01 age1web01...
   - &db-01 age1db01...
 
@@ -263,9 +267,9 @@ With `path_regex` rules per host, it exposes its own — then rotate those.
 
 ### The editor's key
 
-The admin age key derived from `~/.ssh/id_ed25519` decrypts *every* file it is a
-recipient of. Keep a passphrase on the SSH key (`ssh-to-age` supports encrypted
-keys via `SSH_TO_AGE_PASSPHRASE`), and treat laptop disk encryption as mandatory.
+Your key decrypts *every* file it is a recipient of. Keep a passphrase on the SSH key, do
+not keep a converted copy of it (see [[#Keys]]), and treat laptop disk encryption as
+mandatory.
 For more than one admin, give each their own recipient instead of sharing a key —
 removal then is `updatekeys` plus rotation, not a fleet-wide re-key.
 

@@ -1,6 +1,6 @@
 ---
 title: NixOS disk encryption
-description: LUKS on NixOS — declarative initrd unlocking, TPM auto-unlock with systemd-cryptenroll, remote unlock over SSH, and impermanence
+description: LUKS on NixOS — declarative initrd unlocking, TPM auto-unlock with systemd-cryptenroll, and remote unlock over SSH
 tags: [linux, nixos, luks, encryption, security, boot]
 type: howto
 status: complete
@@ -190,65 +190,12 @@ sudo ssh-keygen -t ed25519 -N "" -f /etc/secrets/initrd/ssh_host_ed25519_key
 > It is also a different key from the running system's, so your client will warn about
 > a changed host key on port 2222 unless you give it its own `known_hosts` entry.
 
-## Impermanence
-
-A pattern NixOS makes uniquely practical: wipe the root filesystem on every boot, and
-declare the few paths that persist.
-
-```nix
-{
-  # Root on tmpfs, or rolled back to a blank btrfs subvolume at boot
-  fileSystems."/" = {
-    device = "none";
-    fsType = "tmpfs";
-    options = [ "defaults" "size=2G" "mode=755" ];
-  };
-
-  # The real disk. Both must be mounted before the system starts.
-  fileSystems."/nix" = {
-    device = "/dev/vg/nix";
-    fsType = "ext4";
-    neededForBoot = true;
-  };
-  fileSystems."/persist" = {
-    device = "/dev/vg/persist";
-    fsType = "ext4";
-    neededForBoot = true;
-  };
-
-  environment.persistence."/persist" = {
-    directories = [
-      "/var/log"
-      "/var/lib/nixos"
-      "/var/lib/systemd/coredump"
-      "/etc/NetworkManager/system-connections"
-    ];
-    files = [
-      "/etc/machine-id"
-      "/etc/ssh/ssh_host_ed25519_key"
-      "/etc/ssh/ssh_host_ed25519_key.pub"
-    ];
-  };
-}
-```
-
-Requires the [impermanence](https://github.com/nix-community/impermanence) module.
-
-> [!warning] Forget `/nix` or `neededForBoot` and the machine does not boot
-> The system itself is in `/nix`. On a root in memory, it is gone after a restart unless
-> `/nix` is on a disk. If you use [[linux/distributions/nixos/sops|sops-nix]], point it
-> at the key in `/persist/etc/ssh`: it runs before the files are linked into `/etc`.
-
-The appeal is that undeclared state cannot accumulate — anything that survives a
-reboot is something you listed. It is the logical end point of the NixOS argument, and
-it is genuinely unforgiving: forget to persist something and you lose it on the next
-boot, which is a real cost to weigh against the guarantee.
-
 ## Where to go next
 
 - [[security/boot-integrity/luks]] — the mechanism, and the reseal procedure
 - [[security/boot-integrity/tpm]] — PCRs and what moves them
 - [[linux/distributions/nixos/hardening]] — the rest of the security configuration
+- [[linux/distributions/nixos/impermanence]] — an empty root at each boot
 - [[linux/storage/lvm]] — the volume layer inside the container
 
 <!-- uplink -->
