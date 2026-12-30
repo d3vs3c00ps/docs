@@ -28,7 +28,7 @@ who already knows roughly what they are doing and needs the specific thing.
 | [[kubernetes/index\|Kubernetes]] | the largest section — concepts through to operating a cluster |
 | [[security/index\|Security]] | hardening, boot integrity, supply chain, offensive tooling, frameworks |
 | [[automation/index\|Automation]] | Ansible in depth |
-| [[dev/index\|Development]] | Git, Markdown, YAML, Gherkin, Python, Task and vfkit |
+| [[dev/index\|Development]] | Git, a Nix and NixOS course, Markdown, YAML, Python, Task and vfkit |
 | [[ai/index\|Local LLMs]] | running models on your own hardware, and the tooling around them |
 | [[storage/index\|Storage]] | SAN and RAID concepts |
 | [[labs/index\|Labs]] | a NixOS home lab on macOS: Gitea, Woodpecker CI and Kubernetes on VMs |
@@ -39,6 +39,8 @@ who already knows roughly what they are doing and needs the specific thing.
 
 Depending on what you came for:
 
+- **Learning NixOS from nothing** — [[dev/nix/index|a course in 43 lessons]] for system
+  administrators, with a practice machine and tested examples.
 - **A specific command or flag** — use search. Most notes are reference material and
   the search index covers the code blocks too.
 - **Building a Kubernetes cluster from nothing** —

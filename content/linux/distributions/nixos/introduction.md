@@ -17,6 +17,10 @@ reboot, and two versions of a package can coexist without conflict — because t
 package manager was designed around those properties rather than acquiring them
 later.
 
+> [!tip] To learn it step by step
+> This page says what NixOS is. [[dev/nix/index|The course]] teaches it, from nothing to
+> your own servers: start at [[dev/nix/practice-setup|lesson 1]].
+
 ## The one idea everything follows from
 
 Packages do not go in `/usr/bin`. They go in the **Nix store**, at a path derived
@@ -42,7 +46,7 @@ Consequences, all of which fall straight out of that:
 
 ```bash
 ls -l /run/current-system
-# → /nix/store/...-nixos-system-hostname-26.05.../
+# → /nix/store/...-nixos-system-hostname-26.11.../
 ```
 
 `/run/current-system` is a symlink. Switching generations is changing where it points
@@ -81,6 +85,8 @@ One file describes the machine:
     };
   };
 
+  networking.firewall.allowedTCPPorts = [ 80 443 ];   # closed by default
+
   security.acme = {                  # required by enableACME
     acceptTerms = true;
     defaults.email = "your.name@example.com";
@@ -88,7 +94,7 @@ One file describes the machine:
 
   environment.systemPackages = with pkgs; [ vim git htop ];
 
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 }
 ```
 
@@ -104,7 +110,8 @@ sudo nixos-rebuild switch
 > [[linux/distributions/nixos/basics#Channels or flakes]].
 
 That configuration produces a machine with SSH hardened, nginx configured, TLS
-certificates obtained from Let's Encrypt, and a user with a key. There is no separate
+certificates obtained from Let's Encrypt, and a user with a key. Let's Encrypt connects to
+port 80 to check the domain, so without the firewall line there is no certificate. There is no separate
 tool, no playbook, and no drift — the file *is* the system.
 
 ## Generations
@@ -148,7 +155,8 @@ Being honest about this matters, because the enthusiasm around NixOS tends not t
 
 > [!note] Details
 > There is a `/usr/bin`, with `/usr/bin/env` only, so `#!/usr/bin/env bash` scripts
-> work. `buildFHSEnv` (once `buildFHSUserEnv`) is gone from nixpkgs 26.05. Without
+> work. Older guides call `buildFHSEnv` by its former name, `buildFHSUserEnv`, which no
+> longer exists. Without
 > `security.acme.acceptTerms` and an email, `enableACME` stops the build with an
 > assertion error.
 
@@ -182,8 +190,8 @@ conventional filesystem.
 ## Where to go next
 
 - [[linux/distributions/nixos/basics]] — installing, rebuilding, managing generations
-- [[linux/distributions/nixos/language]] — the Nix language
-- [[linux/distributions/nixos/derivations]] — what a build actually is
+- [[dev/nix/language]] — the Nix language
+- [[dev/nix/derivations]] — what a build actually is
 - [[linux/distributions/nixos/workstation]] · [[linux/distributions/nixos/server]]
 
 <!-- uplink -->

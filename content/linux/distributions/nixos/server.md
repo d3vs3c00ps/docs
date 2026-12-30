@@ -56,47 +56,14 @@ covering the services you would otherwise hand-configure.
 
 That produces nginx with sane TLS settings, certificates issued and renewed
 automatically, PostgreSQL with a database and role, and a firewall — with no
-configuration files written by hand. Compare nginx and
-pki-and-x509 for what is being generated.
+configuration files written by hand. Compare [[servers/nginx]] and
+[[security/cryptography/pki-and-x509]] for what is being generated.
 
-## Hardening
+## Access and updates
 
-```nix
-{
-  services.openssh = {
-    enable = true;
-    settings = {
-      PasswordAuthentication = false;
-      PermitRootLogin = "no";
-      KbdInteractiveAuthentication = false;
-    };
-  };
-
-  users.users.alice = {
-    isNormalUser = true;
-    extraGroups = [ "wheel" ];
-    openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAA... your.name@example.com" ];
-  };
-
-  security.sudo.wheelNeedsPassword = true;
-
-  networking.firewall = {
-    enable = true;
-    allowedTCPPorts = [ 22 80 443 ];
-  };
-
-  services.fail2ban.enable = true;
-
-  system.autoUpgrade = {
-    enable = true;
-    flake = "github:myorg/nixos-config";
-    dates = "04:00";
-    allowReboot = false;
-  };
-}
-```
-
-See [[linux/distributions/nixos/hardening]] for the fuller treatment.
+SSH, users, the firewall and automatic updates are in
+[[linux/distributions/nixos/hardening]]. Read its warning about `sudo` before you turn off
+passwords on a machine you cannot reach.
 
 ## Custom services
 
@@ -163,31 +130,15 @@ systemd.services.myapp.serviceConfig = {
 };
 ```
 
-**[sops-nix](https://github.com/Mic92/sops-nix)** — encrypted secrets in Git,
-decrypted at activation with an age or GPG key held by the host:
-
-```nix
-sops = {
-  defaultSopsFile = ./secrets/web-01.yaml;
-  age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
-  secrets."db/password" = {
-    owner = "myapp";
-    mode = "0400";
-  };
-};
-
-systemd.services.myapp.serviceConfig.LoadCredential =
-  "db-password:${config.sops.secrets."db/password".path}";
-```
+**[sops-nix](https://github.com/Mic92/sops-nix)** keeps the secrets encrypted in Git, and
+each host opens its own with its SSH host key, at activation. See
+[[linux/distributions/nixos/sops]], or [[linux/distributions/nixos/first-secret]] to do it
+step by step.
 
 > [!warning] `EnvironmentFile` needs `NAME=value` lines
 > A bare password in an `EnvironmentFile` is not a `NAME=value` line, so systemd sets
 > no variable. Use `LoadCredential`, as above, and read the file from
-> `$CREDENTIALS_DIRECTORY`. For `EnvironmentFile`, store the secret as
-> `DB_PASSWORD=...` in sops.
-
-Using the host's SSH key as the decryption key is elegant — a machine can decrypt
-exactly the secrets encrypted to it, with nothing extra to distribute.
+> `$CREDENTIALS_DIRECTORY`.
 
 **[agenix](https://github.com/ryantm/agenix)** is the lighter-weight alternative with
 the same model.
@@ -202,11 +153,14 @@ the same model.
 | [nixops](https://github.com/NixOS/nixops) | Also provisions infrastructure. Has had a turbulent history |
 
 ```bash
-nixos-rebuild switch --flake .#web-01 --target-host root@web-01
+nixos-rebuild switch --flake .#web-01 \
+  --target-host alice@web-01 --build-host alice@web-01 --ask-sudo-password
 ```
 
-With only `--target-host`, the build runs on your machine and the closure is copied
-to the server, so the server needs no compiler and no build resources.
+This logs in as `alice` and asks for the password of `sudo` there, so root needs no SSH
+access. Without `--build-host`, the build runs on your machine and the result is copied. The
+server then needs no build resources, but it accepts only paths signed with a key it trusts.
+[[linux/distributions/nixos/deploy]] shows both ways, step by step.
 
 > [!important] `deploy-rs` gives you the network equivalent of `nixos-rebuild test`
 > It activates the new configuration, runs a health check, and **automatically rolls
@@ -244,8 +198,8 @@ nixos-rebuild build-image --image-variant amazon   --flake .#web-01
 nixos-rebuild build-image --image-variant iso      --flake .#web-01
 ```
 
-That qcow2 drops straight into basics as a golden image, built
-from the same configuration as everything else. The full list of variants is in
+That qcow2 is a golden image for [[virtualization/index|KVM]], built from the same
+configuration as everything else. The full list of variants is in
 [[linux/distributions/nixos/testing#Building images]].
 
 > [!note] `nixos-generators` is archived
@@ -275,7 +229,7 @@ pkgs.dockerTools.buildLayeredImage {
 ```
 
 This is a third option alongside hand-written
-Dockerfiles and [[containers/buildpacks|buildpacks]], with the strongest
+[[containers/docker|Dockerfiles]] and [[containers/buildpacks|buildpacks]], with the strongest
 reproducibility guarantee of the three.
 
 It also runs system containers natively:
@@ -288,7 +242,7 @@ containers.mycontainer = {
   localAddress = "192.168.100.2";
   config = { config, pkgs, ... }: {
     services.nginx.enable = true;
-    system.stateVersion = "26.05";
+    system.stateVersion = "26.11";
   };
 };
 ```

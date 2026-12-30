@@ -12,6 +12,8 @@
 #                            compose                         runs on the host, with its
 #                                                            own Docker Compose project
 #   # nixos: server.nix      nixos only: a module next to the test, built into the system
+#   # peer: course-02        nixos only: a second container of the same system, reachable
+#                            by this name
 #   # timeout: 600           optional, in seconds (default 600)
 #
 # Usage: scripts/test-notes.sh [-j N] [--env E] [--changed] [--delete-cluster] [PATH...]
@@ -198,10 +200,17 @@ k3d_up() {
 # boot_and_run IMAGE TEST TIMEOUT LOG [ENV...]: start IMAGE with systemd as PID 1, wait
 # for it to boot, run TEST inside it with the ENV variables. The container is removed after.
 boot_and_run() {
-  local image=$1 t=$2 timeout=$3 log=$4 cid status=0 e envs=()
+  local image=$1 t=$2 timeout=$3 log=$4 cid status=0 e envs=() peer net='' pid='' opts
   for e in "${@:5}"; do envs+=(-e "$e"); done
-  cid=$(docker run -d --privileged --cgroupns=private --tmpfs /run --tmpfs /run/lock \
-    -v "$ROOT:/repo:ro" -e container=docker "$image")
+  opts=(--privileged --cgroupns=private --tmpfs /run --tmpfs /run/lock -v "$ROOT:/repo:ro" -e container=docker)
+  peer=$(header "$t" peer)
+  if [[ -n $peer ]]; then
+    net=notes-$RANDOM$RANDOM
+    docker network create "$net" >/dev/null
+    pid=$(docker run -d "${opts[@]}" --hostname "$peer" --network "$net" --network-alias "$peer" "$image")
+    opts+=(--network "$net")
+  fi
+  cid=$(docker run -d "${opts[@]}" "$image")
   # NixOS puts its commands on PATH only once /init has activated the system.
   for _ in $(seq 30); do docker exec "$cid" true >/dev/null 2>&1 && break; sleep 1; done
   # Poll: right after start, systemctl cannot reach systemd yet and fails at once.
@@ -216,10 +225,13 @@ boot_and_run() {
     docker exec "$cid" systemctl --failed --no-pager >>"$log" 2>&1 || true
     status=1
   else
+    # The practice machine writes this file at first boot. All start from one image.
+    [[ -z $pid ]] || docker exec "$pid" sh -c "until sed -i 's/course-01/$peer/' /etc/nixos/lab.nix; do sleep 1; done" 2>/dev/null
     # A login shell, so the test sees the session environment a user gets (NIX_PATH on NixOS).
     docker exec -e NOTES_ROOT=/repo "${envs[@]}" "$cid" timeout "$timeout" bash -l "/repo/$t" >"$log" 2>&1 || status=$?
   fi
-  docker rm -fv "$cid" >/dev/null
+  docker rm -fv "$cid" ${pid:+"$pid"} >/dev/null
+  [[ -z $net ]] || docker network rm "$net" >/dev/null
   return "$status"
 }
 

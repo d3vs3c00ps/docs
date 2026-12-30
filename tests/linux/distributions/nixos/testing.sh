@@ -21,14 +21,14 @@ cat >host.nix <<'EOF'
   boot.loader.grub.device = "nodev";
   fileSystems."/" = { device = "/dev/disk/by-label/nixos"; fsType = "ext4"; };
   users.users.alice = { isNormalUser = true; extraGroups = [ "wheel" ]; };
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 }
 EOF
 note_block "$NOTE" "Throwaway VMs" 2 >vm-variant.nix
 sed -i '1s/^/{\n/; $s/$/\n}/' vm-variant.nix
 cat >flake.nix <<EOF
 {
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   outputs = { self, nixpkgs }: {
     nixosConfigurations.workstation = nixpkgs.lib.nixosSystem {
       system = "$SYS";
@@ -82,7 +82,7 @@ else
 fi
 
 section "Building images"
-out=$(bash -c "$(note_block "$NOTE" "Building images" 1 | sed -n 1p | sed 's/[[:space:]]*#.*$//')" 2>&1 || true)
+out=$(bash -c "$(note_block "$NOTE" "Building images" 1 | sed -n 1p | sed 's/[[:space:]][[:space:]]*#.*$//')" 2>&1 || true)
 for v in qemu-efi qemu iso iso-installer raw-efi proxmox vmware virtualbox hyperv amazon google-compute azure oci; do
   assert_match "build-image without a variant lists $v" "^- $v\$" "$out"
 done

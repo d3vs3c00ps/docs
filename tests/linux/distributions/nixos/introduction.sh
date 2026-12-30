@@ -11,7 +11,7 @@ cd "$(mktemp -d)"
 section "The one idea everything follows from"
 hn=$(nixos_eval networking.hostName | tr -d '"')
 check_output "/run/current-system is a symlink into the store (from the note)" \
-  "-> /nix/store/[a-z0-9]{32}-nixos-system-$hn-26\.05\." bash -c "$(note_block "$NOTE" "The one idea" 2)"
+  "-> /nix/store/[a-z0-9]{32}-nixos-system-$hn-26\.11\." bash -c "$(note_block "$NOTE" "The one idea" 2)"
 check_output "store paths are named <hash>-<name>-<version>" '^/nix/store/[a-z0-9]{32}-openssl-[0-9]' \
   bash -c 'nix path-info -r /run/current-system | grep -- "-openssl-[0-9][0-9.]*$" | head -1'
 
@@ -27,6 +27,7 @@ export NIXOS_MODULE
 NIXOS_MODULE=$(intro_module "")
 check_output "the configuration evaluates to a system" '\.drv"$' nixos_eval --host system.build.toplevel.drvPath
 check_output "nginx gets the virtual host, with ACME" '^true$' nixos_eval --host 'services.nginx.virtualHosts."example.com".enableACME'
+check_output "the firewall opens the two ports of the site" '80,443' nixos_eval --host networking.firewall.allowedTCPPorts
 check_output "SSH passwords are off" '^false$' nixos_eval --host services.openssh.settings.PasswordAuthentication
 check_output "alice is in wheel" 'wheel' nixos_eval --host users.users.alice.extraGroups
 # The correction: without security.acme, enableACME does not build.

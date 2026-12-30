@@ -13,7 +13,7 @@ NixOS, the **flake is the artifact**. The same commit gives the same system on a
 on your laptop or on a server. So you do not test an image and reinstall — you test
 the configuration, then switch the real machine to it.
 
-Checked against NixOS 26.05, where `nixos-rebuild` is the rewritten Python version
+Checked against NixOS 26.11, where `nixos-rebuild` is the rewritten Python version
 (`nixos-rebuild-ng`).
 
 ## The test ladder
@@ -107,7 +107,13 @@ server and a client, a database and its replica. Test your own **modules** this 
 (`./modules/hardening.nix` above), not whole hosts: a host includes its
 `hardware-configuration.nix`, which does not fit a test VM.
 
-The test needs KVM on the machine that runs it, or it falls back to slow emulation.
+With `containers.machine` in place of `nodes.machine`, the machines are systemd
+containers. They start in seconds and need no KVM, but they share the kernel of the host: no
+test of boot, disks or kernel modules. [[linux/distributions/nixos/test-a-module]] shows it,
+with the settings it needs.
+
+A test with `nodes` needs KVM on the machine that runs it, or it falls back to slow
+emulation.
 GitHub-hosted Linux runners expose `/dev/kvm`, though you may need a udev rule to
 give the runner user access; see [[linux/distributions/nixos/gitops#CI]].
 

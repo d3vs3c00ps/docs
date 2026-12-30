@@ -51,3 +51,22 @@ sed -i "s/\"$admin\", //" .sops.yaml
 tools sops updatekeys -y secrets/web-01.yaml
 check_fails "a removed recipient cannot decrypt the new file" tools sops -d secrets/web-01.yaml
 check_output "but still decrypts the copy it had before (rotate the values)" '^hunter2$' tools sops -d --extract '["db"]["password"]' before.yaml
+
+section "The editor's key: the passphrase"
+# Away from .sops.yaml: the recipients are on the command line here.
+hostkey=$PWD/host.age
+cd "$(mktemp -d)" && cp "$hostkey" host.age
+ssh-keygen -q -t ed25519 -N 'long phrase' -f me
+echo 'a: hello' > me.yaml
+tools sops encrypt --age "$(cat me.pub),$host" -i me.yaml
+check_output "an SSH public key is a recipient as it is" 'recipient: ssh-ed25519' cat me.yaml
+check_output "the host still decrypts" '^a: hello$' as host sops decrypt me.yaml
+unset SOPS_AGE_KEY_FILE
+export SOPS_AGE_SSH_PRIVATE_KEY_FILE=$PWD/me
+check_output "sops asks for the passphrase" 'could not read passphrase' \
+  bash -c "$(declare -f tools); tools sops decrypt me.yaml 2>&1 </dev/null; true"
+unset SOPS_AGE_SSH_PRIVATE_KEY_FILE
+SSH_TO_AGE_PASSPHRASE='long phrase' tools ssh-to-age -private-key -i me > copy.age
+echo 'a: hello' > copy.yaml
+tools sops encrypt --age "$(tools ssh-to-age < me.pub)" -i copy.yaml
+check_output "the converted copy opens the secrets without it (the warning)" '^a: hello$' as copy sops decrypt copy.yaml

@@ -29,6 +29,13 @@ tasks:
         until docker exec "$cid" systemctl is-system-running 2>/dev/null | grep -qE "^(running|degraded)$"; do sleep 1; done;
         docker exec -it -e NIXOS_NOTE={{.NOTE}} -e NIXOS_MODULE={{if .MODULE}}/repo/{{.MODULE}}{{end}} "$cid" bash -l'
 
+  learn:
+    desc: "Practice machine of the Nix course, as alice. -- two: also course-02. -- reset: start again"
+    dir: "{{.ROOT_DIR}}"
+    interactive: true
+    cmds:
+      - "{{.RUN}} scripts/nixos-learn.sh {{.CLI_ARGS}}"
+
   update:
     desc: Move the NixOS test systems to the latest nixpkgs of their branch
     dir: "{{.ROOT_DIR}}"

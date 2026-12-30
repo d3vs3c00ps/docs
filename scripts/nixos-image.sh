@@ -34,9 +34,16 @@ if [[ -n $module ]]; then
   arg="/repo/$module"
 fi
 
+# Only a module that reads the note's code depends on it: the other tests share an image.
+if [[ -z $module ]] || ! grep -qw notes "$ROOT/$module"; then note=null; fi
+
 ensure_nix_store "$ROOT"
-out=$(in_nix nix build --impure --no-link --print-out-paths --quiet --expr \
-  "(builtins.getFlake \"path:/repo/tests/nixos\").lib.tarball { module = $arg; note = $note; }")
+# One build at a time: parallel tests share the image, and the tarball is deleted after import.
+exec 8>"$ROOT/.test-results/.nixos-image.lock"
+flock 8
+expr="(builtins.getFlake \"path:/repo/tests/nixos\").lib.tarball { module = $arg; note = $note; }"
+# The path is known without building, so an image Docker already has costs one evaluation.
+out=$(in_nix nix eval --impure --raw --quiet --expr "($expr).outPath")
 
 # /run/current-system appears only when the system activates at boot. The profile
 # path works before that, for the first docker exec.
@@ -50,7 +57,8 @@ changes=(
 )
 image=notes-test/nixos:$(echo "$out ${changes[*]}" | sha256sum | cut -c1-12)
 if ! docker image inspect "$image" >/dev/null 2>&1; then
-  echo "importing $image" >&2
+  echo "building and importing $image" >&2
+  in_nix nix build --impure --no-link --quiet --expr "$expr"
   in_nix sh -c "cat $out/tarball/*.tar.xz" | docker import "${changes[@]}" - "$image" >/dev/null
   # Docker has it now. The system closure stays in the store, so a rebuild is quick.
   in_nix nix-store --delete "$out" >/dev/null 2>&1 || true

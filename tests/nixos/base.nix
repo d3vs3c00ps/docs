@@ -2,7 +2,7 @@
 # container.nix or host.nix is added to it, then the test's own module.
 { pkgs, ... }:
 {
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 
   # Tests run as root. No login, no documentation.
   documentation.enable = false;

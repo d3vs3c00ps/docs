@@ -17,6 +17,7 @@ ai/msty-claw  desktop app; its llama-server line is tested in ai/llama-cpp, its 
 ai/quantization-glossary  concept note; its one command uses llama-server flags tested in ai/llama-cpp
 ai/quickstart-macos  macOS stack: Homebrew, MLX, launchd and desktop apps; each tool's Linux side is tested in its own note
 ai/zed-local-llm  Zed is a desktop editor; its backends are tested in ai/llama-swap, ai/ollama and ai/llama-cpp
+dev/nix/glossary  list of words, nothing to run; each word links to a tested lesson
 containers/buildpacks  needs the pack CLI and a Paketo builder: over 1 GB of amd64-only images, emulated on Apple Silicon
 kubernetes/networking/k8gb  needs two clusters and a delegated DNS zone; the k8gb local demo creates two dedicated kind clusters, beyond the harness's two-cluster budget
 kubernetes/networking/externaldns  needs a real domain name and a public DNS provider API token (the lab uses Linode DNS)

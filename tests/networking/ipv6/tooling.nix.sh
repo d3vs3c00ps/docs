@@ -37,8 +37,9 @@ check_output "ipv6calc decodes the IPv4 inside a 6to4 address" '192\.0\.2\.1' ba
 section "nmap"
 ip netns exec t python3 -m http.server 80 --bind :: >/dev/null 2>&1 &
 sleep 2
+# -n: these namespaces have no DNS server, and nmap 7.991 aborts when its lookups fail.
 check_output "nmap -6 finds the open port on t" '80/tcp +open' \
-  inh "$(line '## `nmap`' 1 | sed 's/2001:db8:1:1::10/2001:db8:1:2::10/')"
+  inh "$(line '## `nmap`' 1 | sed 's/2001:db8:1:1::10/2001:db8:1:2::10/; s/^nmap/& -n/')"
 check_output "the multicast script lists hosts on the link" 'IP: (fe80::1|2001:db8:1:1::1) +MAC' inh "$(line '## `nmap`' 2)"
 
 section "scapy"

@@ -23,7 +23,7 @@ _: {
   networking.hostName = "$h";
   boot.loader.grub.device = "nodev";
   fileSystems."/" = { device = "/dev/sda1"; fsType = "ext4"; };
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 }
 NIX
 done

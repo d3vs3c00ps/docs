@@ -7,6 +7,7 @@
 #       --block: of a system made of that one code block of the note instead.
 #       --host:  evaluated as a normal machine, without the Docker profile. Use it for
 #                what the container turns off or must never apply: kernel, audit.
+#       NIXOS_SYSTEM=x86_64-linux evaluates for that system, for options ARM does not have.
 #       Fails, with Nix's error on stderr, when the configuration does not evaluate.
 
 nixos_eval() {
@@ -22,5 +23,6 @@ nixos_eval() {
   attr=${1:?nixos_eval: which attribute?}
   nix eval --impure --json --expr "((builtins.getFlake \"path:/repo/tests/nixos\").lib.system {
       module = $module; note = \"${NIXOS_NOTE:?}\"; container = $container;
+      ${NIXOS_SYSTEM:+system = \"$NIXOS_SYSTEM\";}
     }).config.$attr"
 }

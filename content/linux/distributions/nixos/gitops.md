@@ -18,6 +18,7 @@ been rebuilt from a commit or it has not.
 nixos-config/
 ├── flake.nix
 ├── flake.lock
+├── .sops.yaml              # who can open which secret; sops looks for it from here up
 ├── hosts/
 │   ├── web-01/
 │   │   ├── default.nix
@@ -32,8 +33,7 @@ nixos-config/
 │       └── myapp.nix
 ├── overlays/
 ├── secrets/                # sops-encrypted
-│   ├── web-01.yaml
-│   └── .sops.yaml
+│   └── web-01.yaml
 └── home/
     └── alice.nix
 ```
@@ -42,7 +42,7 @@ nixos-config/
 # flake.nix
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     sops-nix.url = "github:Mic92/sops-nix";
     deploy-rs.url = "github:serokell/deploy-rs";
   };
@@ -101,12 +101,12 @@ jobs:
       matrix:
         host: [web-01, web-02, db-01]
     steps:
-      - uses: actions/checkout@v4
-      - uses: cachix/install-nix-action@v27
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
-      - uses: cachix/cachix-action@v15
+      - uses: cachix/cachix-action@v18
         with:
           name: myorg
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
@@ -192,8 +192,8 @@ A staged pipeline:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: cachix/install-nix-action@v27
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
       - run: nix run github:serokell/deploy-rs -- .#web-01
 
   deploy-rest:
@@ -201,8 +201,8 @@ A staged pipeline:
     runs-on: ubuntu-latest
     environment: production        # requires manual approval
     steps:
-      - uses: actions/checkout@v4
-      - uses: cachix/install-nix-action@v27
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
       - run: nix run github:serokell/deploy-rs -- --targets .#web-02 .#db-01
 ```
 
@@ -249,9 +249,9 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: cachix/install-nix-action@v27
-      - uses: DeterminateSystems/update-flake-lock@main
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - uses: DeterminateSystems/update-flake-lock@v29
         with:
           pr-title: "chore: update flake.lock"
 ```
@@ -281,7 +281,7 @@ sops secrets/web-01.yaml
 > fails when it is not installed.
 
 Each host can decrypt only what was encrypted to it, and nothing sensitive enters the
-Nix store. See [[linux/distributions/nixos/server]].
+Nix store. See [[linux/distributions/nixos/sops]].
 
 ## Where to go next
 

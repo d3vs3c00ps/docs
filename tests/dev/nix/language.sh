@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# note: linux/distributions/nixos/language.md
+# note: dev/nix/language.md
 # env: nix
 # timeout: 900
 source "$NOTES_ROOT/tests/lib/assert.sh"
 
-NOTE=linux/distributions/nixos/language
+NOTE=dev/nix/language
 cd "$(mktemp -d)"
 # The nixpkgs of tests/nixos/flake.lock, already in the notes-nix-store volume.
 NIXPKGS='(builtins.getFlake "path:/repo/tests/nixos").inputs.nixpkgs'

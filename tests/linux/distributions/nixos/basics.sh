@@ -50,7 +50,7 @@ check_output "nixos-rebuild --flake with no flake.nix: the note's message" 'coul
 check_output "step 1 evaluates" '"flakes"' nixos_eval --host --block "From a fresh install" 2 nix.settings.experimental-features
 check_output "a second environment.systemPackages in one file is an error" 'already defined' \
   bash -c "nix-instantiate --parse --expr '{ $(note_block "$NOTE" "From a fresh install" 2 | tr '\n' ' ') environment.systemPackages = [ ]; }' 2>&1; true"
-check_output "step 2: nixos-version gives the release" '^26\.05\.' nixos-version
+check_output "step 2: nixos-version gives the release" '^26\.11\.' nixos-version
 check_output "uname -m gives the system" '^(x86_64|aarch64)$' uname -m
 hostname nixos
 cp /repo/tests/nixos/base.nix /etc/nixos/base.nix
@@ -106,7 +106,7 @@ check_output "configurationLimit evaluates" '^20$' nixos_eval --host --block "##
 
 section "Channels"
 check "nix-channel --add (from the note)" bash -ec "$(line "Channels — the traditional way" 1 2)"
-check_output "nix-channel --list (from the note)" 'nixos https://nixos.org/channels/nixos-26.05' bash -ec "$(line "Channels — the traditional way" 1 1)"
+check_output "nix-channel --list (from the note)" 'nixos https://nixos.org/channels/nixos-26.11' bash -ec "$(line "Channels — the traditional way" 1 1)"
 skip "nix-channel --update and switch --upgrade" "download and build a different nixpkgs; the flake steps above cover rebuilds"
 
 section "Daily flake commands"
@@ -144,13 +144,6 @@ section "Temporary shells"
 check_output "nix-shell -p (channels; here NIX_PATH points to the flake)" '^jq-1' \
   bash -c "$(line "Temporary shells" 1 1) --run 'jq --version'"
 check_output "nix shell nixpkgs#python3 (from the note)" '^Python 3' bash -c "$(line "Temporary shells" 1 2) --command python3 --version"
-mkdir -p "$work/proj" && cd "$work/proj"
-note_block "$NOTE" "Temporary shells" 2 | sed "s/x86_64-linux/$SYS/g" >flake.nix
-nix flake lock "${OVERRIDE[@]}" 2>/dev/null
-check_output "nix develop gives the pinned Go (from the note)" 'go1\.26' \
-  bash -c "$(line "Temporary shells" 3 1) --command go version"
-check_output "and golangci-lint" 'golangci-lint has version' nix develop --command golangci-lint --version
-cd "$work"
 
 section "Garbage collection"
 check_output "nix.gc block evaluates" '"weekly"' nixos_eval --host --block "Garbage collection" 2 nix.gc.dates

@@ -55,13 +55,13 @@ sudo nixos-rebuild switch --rollback
 Deploying to a remote host:
 
 ```bash
-nixos-rebuild switch --target-host root@web-01 --flake .#web-01
-nixos-rebuild switch --target-host alice@web-01 --sudo --flake .#web-01
+nixos-rebuild switch --flake .#web-01 \
+  --target-host alice@web-01 --build-host alice@web-01 --ask-sudo-password
 ```
 
-The build runs on your machine, then the closure is copied to `web-01` over SSH and
-activated there. `--sudo` runs the activation with `sudo` when you log in as a normal
-user. `--build-host` moves the build to another machine.
+`web-01` builds the system and activates it, with the password of `alice` for `sudo`.
+Without `--build-host`, your machine builds it and copies the result, which `web-01` must
+trust. See [[linux/distributions/nixos/deploy]].
 
 > [!warning] No `--build-host localhost`
 > In the current `nixos-rebuild`, any `--build-host` is reached over SSH, so
@@ -104,7 +104,7 @@ downloads it and keeps it in root's profile.
 
 ```bash
 sudo nix-channel --list
-sudo nix-channel --add https://nixos.org/channels/nixos-26.05 nixos
+sudo nix-channel --add https://nixos.org/channels/nixos-26.11 nixos
 sudo nix-channel --update
 sudo nixos-rebuild switch --upgrade
 ```
@@ -155,7 +155,7 @@ sudo nixos-rebuild switch
 **2. Find three values** for the flake:
 
 ```bash
-nixos-version     # release: 26.05.xxxx → use "nixos-26.05"
+nixos-version     # release: 26.11.xxxx → use "nixos-26.11"
 hostname          # the output name nixos-rebuild looks for
 uname -m          # x86_64 → "x86_64-linux", aarch64 → "aarch64-linux"
 ```
@@ -167,7 +167,7 @@ uname -m          # x86_64 → "x86_64-linux", aarch64 → "aarch64-linux"
   description = "System configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";      # your release
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";      # your release
   };
 
   outputs = { self, nixpkgs, ... }: {
@@ -243,7 +243,7 @@ sudo nixos-rebuild switch --flake .
 git commit flake.lock -m "chore: update nixpkgs"
 ```
 
-The `nixos-26.05` in the URL is a **branch** — it says which release to follow. The
+The `nixos-26.11` in the URL is a **branch** — it says which release to follow. The
 lockfile says which **commit** of that branch you are on. Moving to the next release
 means editing the URL; getting security fixes within a release means
 `nix flake update`.
@@ -296,7 +296,7 @@ nixos-option -r services.openssh.settings
 `nixos-option` reads `/etc/nixos/flake.nix` when it exists, like `nixos-rebuild`.
 
 > [!warning] `-r` on a large path fails
-> On NixOS 26.05, `nixos-option -r services.nginx` stops with `Renaming error: option
+> On NixOS 26.11, `nixos-option -r services.nginx` stops with `Renaming error: option
 > services.nginx.proxyCachePath."".enable does not exist`: `-r` reads every option
 > under the path, including old renamed ones. Use `-r` on a smaller part, or look the
 > option up on search.nixos.org.
@@ -320,28 +320,7 @@ nix shell nixpkgs#python3        # flakes
 Tools are available in that shell and gone when it exits — nothing installed, nothing
 to remove.
 
-Per-project, with `flake.nix`:
-
-```nix
-{
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-
-  outputs = { self, nixpkgs, ... }:
-    let pkgs = nixpkgs.legacyPackages.x86_64-linux;
-    in {
-      devShells.x86_64-linux.default = pkgs.mkShell {
-        packages = with pkgs; [ go_1_26 golangci-lint ];
-      };
-    };
-}
-```
-
-```bash
-nix develop
-```
-
-Everyone on the project gets byte-identical tool versions, pinned in the lockfile.
-See tooling for what that replaces.
+For the tools of one project, pinned in its `flake.lock`, see [[dev/nix/dev-shells]].
 
 ## Garbage collection
 
@@ -374,10 +353,10 @@ nix.settings.auto-optimise-store = true;      # hardlink identical files
 
 ## Where to go next
 
-- [[linux/distributions/nixos/language]] — the Nix language
+- [[dev/nix/language]] — the Nix language
 - [[linux/distributions/nixos/server]] — services and deployment
 - [[linux/distributions/nixos/workstation]] — desktop and home-manager
-- [[linux/distributions/nixos/derivations]] — what a build actually is
+- [[dev/nix/derivations]] — what a build actually is
 - [[linux/distributions/nixos/testing]] — VMs, VM tests and images before you switch
 - [[linux/distributions/nixos/automated-install]] — installing servers with no manual steps
 

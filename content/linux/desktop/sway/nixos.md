@@ -17,7 +17,7 @@ On NixOS, Sway is configured in two layers:
 
 Put the system parts in the system config and the rest in home-manager. Then the
 whole desktop — packages and config — lives in the same flake. Checked against
-NixOS 26.05, home-manager `release-26.05` and Sway 1.12.
+NixOS 26.11, home-manager `release-26.11` and Sway 1.12.
 
 ## System side
 
@@ -69,8 +69,8 @@ adds the same export line itself.
 > `extraConfig`.
 
 > [!note] Package names that moved
-> The greeter is now top-level `pkgs.tuigreet`. The old `pkgs.greetd.tuigreet`
-> still works but prints a rename warning.
+> The greeter is `pkgs.tuigreet`. Older examples use `pkgs.greetd.tuigreet`, which no
+> longer exists.
 
 ## User side with home-manager
 
@@ -170,7 +170,7 @@ in
 > it. home-manager gives each default key the lowest priority, so your value wins.
 
 > [!note] No `lib.mkForce` needed
-> With home-manager 26.05, a plain value overrides the default. `lib.mkForce` still
+> With home-manager, a plain value overrides the default. `lib.mkForce` still
 > works, but it is not needed.
 
 The default workspace keys are `$mod+1` … `$mod+0`, which do not work on azerty.

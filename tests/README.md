@@ -75,11 +75,12 @@ The header lines are read by `scripts/test-notes.sh`:
 | `# env:` | `leap`, `rocky`, `nix`, `go` — a plain container from `envs/` |
 | | `priv:<env>` — the same, with `--privileged` (iptables, LVM, namespaces) |
 | | `leap-systemd`, `rocky-systemd` — systemd as PID 1, privileged |
-| | `nixos` — a NixOS 26.05 system, systemd as PID 1. See "NixOS" below |
+| | `nixos` — a NixOS 26.11 system, systemd as PID 1. See "NixOS" below |
 | | `kind`, `k3d` — runs on the host against the shared cluster, in `$TEST_NS` |
 | | `task` — Leap 16 with [Task](https://taskfile.dev) at `TASK_VERSION` |
 | | `compose` — runs on the host (in the runner) with Docker Compose, one test at a time, in its own `$COMPOSE_PROJECT_NAME`, removed with its volumes after. Source `lib/compose.sh` |
 | `# nixos:` | `nixos` only: a module next to the test, built into the system |
+| `# peer:` | `nixos` only: a second container of the same system, reachable by this name |
 | `# timeout:` | seconds, default 600 |
 
 Helpers, from `lib/assert.sh`:
@@ -140,6 +141,7 @@ is needed on your machine: builds run in the `nix` image, with the Nix store in 
 | --- | --- | --- |
 | Services, users, files, firewall, systemd units | `# env: nixos`: the system boots in Docker, the test runs inside | here |
 | What an option does, or that a block fails to build | `nixos_eval` from a `nixos` test | here |
+| A course lesson | `source lib/lesson.sh`: the page is the test, see `lib/lesson.py` | here |
 | Kernel, sysctls, initrd, boot, disks | a NixOS VM test (`runNixOSTest`) from a `# env: nix` test | a Linux host with KVM, or the manual CI run (`env=nix`) |
 
 A test's module takes the note's blocks with `notes.module "Heading" N`, the same

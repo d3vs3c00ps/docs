@@ -82,7 +82,7 @@ machine; `installer.nix` rarely needs changes.
   description = "Unattended NixOS installer ISO";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
   };
@@ -176,7 +176,7 @@ machine; `installer.nix` rarely needs changes.
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyReplaceMe your.name@example.com"
   ];
 
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 }
 ```
 

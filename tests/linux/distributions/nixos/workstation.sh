@@ -3,13 +3,11 @@
 # env: nixos
 # timeout: 2400
 # A desktop cannot run in a container: the blocks are evaluated as a normal host, as
-# whole systems. The dev shell is built and entered.
+# whole systems.
 source "$NOTES_ROOT/tests/lib/assert.sh"
 source "$NOTES_ROOT/tests/lib/nixos.sh"
 
 NOTE=linux/distributions/nixos/workstation
-SYS=$(uname -m)-linux
-NIXPKGS=$(nix eval --impure --raw --expr '(builtins.getFlake "path:/repo/tests/nixos").inputs.nixpkgs.outPath')
 cd "$(mktemp -d)"
 TOP=system.build.toplevel.drvPath
 # evm MODULES ATTR: evaluate a host made of these modules (Nix list items).
@@ -35,6 +33,8 @@ check "the block evaluates" evm "$(m "Audio, printing" 1)" $TOP
 check_output "PipeWire replaces PulseAudio" '^false$' evm "$(m "Audio, printing" 1)" services.pulseaudio.enable
 check_output "Avahi resolves .local names (nssmdns4)" '^true$' evm "$(m "Audio, printing" 1)" services.avahi.nssmdns4
 
+# 32-bit graphics and thermald exist on x86 only.
+export NIXOS_SYSTEM=x86_64-linux
 section "Graphics and firmware"
 check "the NVIDIA block evaluates with allowUnfree" evm "$(m "Graphics and firmware" 1) $UNFREE" $TOP
 out=$(evm "$(m "Graphics and firmware" 1)" $TOP 2>&1) && ok=yes || ok=no
@@ -56,35 +56,29 @@ assert_match "because of power-profiles-daemon" 'power-profiles-daemon' "$out"
 check "with power-profiles-daemon off, it builds" \
   evm "$(m "## Desktop environment" 1) $(m "Laptop concerns" 1) { services.power-profiles-daemon.enable = false; }" $TOP
 
+unset NIXOS_SYSTEM
+
 section "home-manager"
-check_output "the input URL names the release branch" 'release-26\.05' note_block "$NOTE" home-manager 1
-hm=$(nix eval --impure --raw --expr 'builtins.fetchTarball "https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz"')
+check_output "the input URL names the release branch" 'release-26\.11' note_block "$NOTE" home-manager 1
+hm=$(nix eval --impure --raw --expr '(builtins.getFlake "path:/repo/tests/nixos").inputs.home-manager.outPath')
 dot=$PWD/foo.yaml && echo "a: 1" >"$dot"
 HM="$hm/nixos { users.users.alice.isNormalUser = true; home-manager.useGlobalPkgs = true; }"
-check "the home-manager block evaluates" evm "$HM $(m home-manager 2)" "home-manager.users.alice.home.activationPackage.drvPath"
+# The block that adds the module, with the flake as home-manager and an empty configuration.nix.
+wired=$(note_block "$NOTE" home-manager 2 | sed "s|\./configuration.nix|{ users.users.alice.isNormalUser = true; home-manager.users.alice.home.stateVersion = \"26.11\"; }|")
+check_output "the modules block gives the option home-manager.users" '^true$' \
+  evm "{ imports = (let home-manager = (builtins.getFlake \"path:/repo/tests/nixos\").inputs.home-manager; $wired in modules); }" home-manager.useGlobalPkgs
+check "the home-manager block evaluates" evm "$HM $(m home-manager 3)" "home-manager.users.alice.home.activationPackage.drvPath"
 check_output "programs.git.settings writes ~/.config/git/config" 'email = "?your.name@example.com' \
-  evq "$HM $(m home-manager 2)" 'home-manager.users.alice.xdg.configFile."git/config".text' .
+  evq "$HM $(m home-manager 3)" 'home-manager.users.alice.xdg.configFile."git/config".text' .
 check_output "zsh aliases reach .zshrc" "alias -- ll='ls -lah'|alias ll='ls -lah'" \
-  evq "$HM $(m home-manager 2)" 'home-manager.users.alice.home.file.".zshrc".text' .
+  evq "$HM $(m home-manager 3)" 'home-manager.users.alice.home.file."./.zshrc".text' .
 check_output "home.file links a file you keep in the repository" "$dot" \
-  evm "$HM { home-manager.users.alice = { lib, ... }: { home.stateVersion = \"26.05\"; imports = [ (import (builtins.toFile \"f.nix\" (\"{ ... }: {\" + builtins.replaceStrings [ \"./dotfiles/foo.yaml\" ] [ \"$dot\" ] (notes.block \"Move to home-manager gradually\" 1) + \"}\"))) ]; }; }" \
+  evm "$HM { home-manager.users.alice = { lib, ... }: { home.stateVersion = \"26.11\"; imports = [ (import (builtins.toFile \"f.nix\" (\"{ ... }: {\" + builtins.replaceStrings [ \"./dotfiles/foo.yaml\" ] [ \"$dot\" ] (notes.block \"home-manager\" 4) + \"}\"))) ]; }; }" \
   'home-manager.users.alice.home.file.".config/foo/config.yaml".source'
 
 section "Development shells"
-mkdir proj && cd proj
-note_block "$NOTE" "Development shells" 1 | sed "s/x86_64-linux/$SYS/" >flake.nix
-nix flake lock --override-input nixpkgs "path:$NIXPKGS" 2>/dev/null
-out=$(nix develop --command bash -c 'go version; golangci-lint --version; postgres --version; kubectl version --client; echo "DB=$DATABASE_URL"' 2>&1) && ok=yes || ok=no
-assert_eq "nix develop builds the shell (from the note)" yes "$ok"
-assert_match "the shellHook prints the Go version" '^Go go1\.26' "$out"
-assert_match "go 1.26" 'go version go1\.26' "$out"
-assert_match "golangci-lint" 'golangci-lint has version' "$out"
-assert_match "PostgreSQL 16" 'postgres \(PostgreSQL\) 16\.' "$out"
-assert_match "kubectl" 'Client Version' "$out"
-assert_match "and DATABASE_URL from shellHook" '^DB=postgres://localhost/dev$' "$out"
-cd ..
-check "the direnv block evaluates" evm "$(m "Development shells" 3)" $TOP
-check_output "nix-direnv is on" '^true$' evm "$(m "Development shells" 3)" programs.direnv.nix-direnv.enable
+check "the direnv block evaluates" evm "$(m "Development shells" 1)" $TOP
+check_output "nix-direnv is on" '^true$' evm "$(m "Development shells" 1)" programs.direnv.nix-direnv.enable
 
 section "Running binaries that expect a normal filesystem"
 check "the nix-ld block evaluates" evm "$(m "Running binaries" 1)" $TOP

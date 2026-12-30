@@ -58,7 +58,7 @@ The standout for local coding.
 
 ### Qwen 3.6-35B-A3B (sparse MoE)
 
-- **Architecture** — [[ai/quantization-glossary#mixture-of-experts-moe|MoE]]: 35B
+- **Architecture** — [[ai/quantization-glossary#Mixture of Experts|MoE]]: 35B
   total, only 3B active per token
 - **Speed** — very fast, because so little activates
 - **Trade-off** — weaker than the dense 27B on complex reasoning

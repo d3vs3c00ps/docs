@@ -17,5 +17,5 @@
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyReplaceMe your.name@example.com"
   ];
 
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 }

@@ -14,6 +14,7 @@ Version control, markup formats, specification-by-example, and the languages I a
 
 ## Sections
 
+- [[dev/nix/index|Learn Nix and NixOS]]
 - [[dev/taskfile/index|Task (Taskfile)]]
 
 ## Notes in this section

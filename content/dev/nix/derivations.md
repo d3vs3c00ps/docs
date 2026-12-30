@@ -4,6 +4,7 @@ description: The build recipe underneath everything — how a store path's hash 
 tags: [linux, nixos, nix, derivations, build, reproducibility]
 type: concept
 status: complete
+aliases: [linux/distributions/nixos/derivations]
 ---
 
 # Derivations
@@ -45,7 +46,7 @@ nix derivation show nixpkgs#hello | jq '.derivations[] | {name, outputs, inputDr
 ```
 
 > [!note] The JSON format
-> Nix 2.34, in NixOS 26.05, prints format `version` 4. The derivations are under
+> Nix 2.35, in NixOS 26.11, prints format `version` 4. The derivations are under
 > `.derivations`, and the inputs are `inputs.drvs` and `inputs.srcs` (`inputDrvs` and
 > `inputSrcs` before). A `jq '.[] | ...'` filter from older guides fails.
 
@@ -261,7 +262,7 @@ project tracks across distributions.
 > For supply chain purposes that first guarantee is still the valuable one — it is
 > the same property an SBOM tries to reconstruct after
 > the fact, except here it is intrinsic. See
-> cosign-advanced on provenance.
+> [[security/supply-chain/cosign-advanced]] on provenance.
 
 ## Closures
 
@@ -408,7 +409,7 @@ trusted by signature, which is what the public keys are for: a cache with no key
 
 ## Where to go next
 
-- [[linux/distributions/nixos/language]] — the expressions that evaluate to these
+- [[dev/nix/language]] — the expressions that evaluate to these
 - [[linux/distributions/nixos/basics]] — garbage collection and closures in practice
 - [[security/supply-chain/sbom]] — the same problem, solved differently elsewhere
 
@@ -418,4 +419,4 @@ trusted by signature, which is what the public keys are for: a cache with no key
 - [Zero to Nix: Derivations](https://zero-to-nix.com/concepts/derivations/)
 
 <!-- uplink -->
-Part of [[linux/distributions/nixos/index|NixOS]].
+Part of [[dev/nix/index|Learn Nix and NixOS]].

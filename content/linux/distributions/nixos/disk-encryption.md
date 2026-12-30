@@ -1,6 +1,6 @@
 ---
 title: NixOS disk encryption
-description: LUKS on NixOS — declarative initrd unlocking, TPM auto-unlock with systemd-cryptenroll, remote unlock over SSH, and impermanence
+description: LUKS on NixOS — declarative initrd unlocking, TPM auto-unlock with systemd-cryptenroll, and remote unlock over SSH
 tags: [linux, nixos, luks, encryption, security, boot]
 type: howto
 status: complete
@@ -8,12 +8,15 @@ status: complete
 
 # NixOS disk encryption
 
-The mechanism is ordinary LUKS — see luks for how it
-works, and tpm for the sealing model. What differs on
-NixOS is that the initrd is **generated from your configuration**, so unlocking is
-declared rather than assembled.
+The mechanism is ordinary LUKS: see [[security/boot-integrity/luks|LUKS]] for how it
+works, and [[security/boot-integrity/tpm|TPM]] for how a chip can hold the key. What
+differs on NixOS is the initrd, the small system that runs before the root disk is
+mounted: NixOS **generates it from your configuration**, so you declare the unlocking.
 
 ## Installing onto an encrypted disk
+
+> [!danger] These commands erase the disk
+> Check the device name with `lsblk`, and practise in a virtual machine first.
 
 ```bash
 # Partition: EFI system partition + one LUKS container
@@ -32,7 +35,7 @@ sudo cryptsetup luksFormat \
 sudo cryptsetup open /dev/nvme0n1p2 cryptroot
 ```
 
-LVM inside the container, so swap and root share it — see lvm:
+[[linux/storage/lvm|LVM]] inside the container, so swap and root share it:
 
 ```bash
 sudo pvcreate /dev/mapper/cryptroot
@@ -44,25 +47,42 @@ sudo mkfs.ext4 -L nixos /dev/vg/root
 sudo mkswap -L swap /dev/vg/swap
 ```
 
-Then mount and `nixos-generate-config` as usual.
+Mount the volumes and generate the hardware configuration:
+
+```bash
+sudo mount /dev/vg/root /mnt
+sudo mount --mkdir -o umask=0077 /dev/nvme0n1p1 /mnt/boot
+sudo swapon /dev/vg/swap
+sudo nixos-generate-config --root /mnt
+```
 
 ## The configuration
 
-`nixos-generate-config` detects the setup and writes most of this into
-`hardware-configuration.nix`:
+Add the LUKS device to `configuration.nix` yourself:
 
 ```nix
 {
   boot.initrd.luks.devices."cryptroot" = {
     device = "/dev/disk/by-uuid/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx";
-    preLVM = true;
     allowDiscards = true;
   };
+
+  # Wait for the passphrase as long as needed, instead of failing after 90 seconds.
+  fileSystems."/".options = [ "x-systemd.device-timeout=infinity" ];
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 }
 ```
+
+> [!warning] `nixos-generate-config` does not write the LUKS entry here
+> It adds one only when the filesystem is directly on the LUKS container. With LVM in
+> between, it finds a logical volume and stops there. Without the entry, the initrd
+> never asks for the passphrase and the machine does not boot. Before you reboot:
+>
+> ```bash
+> grep -r luks.devices /mnt/etc/nixos/
+> ```
 
 > [!important] Always reference the device by UUID
 > `/dev/nvme0n1p2` is not stable across hardware changes or kernel versions. A
@@ -79,26 +99,34 @@ generally an acceptable trade.
 
 ## TPM auto-unlock
 
-Unlock without a passphrase, only when the machine booted into a trusted state.
-`systemd-cryptenroll` is the modern route and integrates cleanly:
+The TPM is a chip that can release a key only when the machine started in a known
+state. `systemd-cryptenroll` stores a LUKS key in it:
 
 ```nix
 {
-  boot.initrd.systemd.enable = true;      # required; the default on NixOS 26.05
-
   boot.initrd.luks.devices."cryptroot" = {
     device = "/dev/disk/by-uuid/...";
-    crypttabExtraOpts = [ "tpm2-device=auto" "tpm2-measure-pcr=yes" ];
+    crypttabExtraOpts = [ "tpm2-device=auto" ];
   };
 }
 ```
 
-Enrol the key against PCR 7, which measures Secure Boot state:
+Enrol the key against PCR 7, the TPM register that records the Secure Boot state, and
+ask for a PIN:
 
 ```bash
-sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/nvme0n1p2
-sudo systemd-cryptenroll --tpm2-device=auto --wipe-slot=tpm2 /dev/nvme0n1p2   # to redo it
+sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 --tpm2-with-pin=yes /dev/nvme0n1p2
+sudo systemd-cryptenroll --wipe-slot=tpm2 /dev/nvme0n1p2   # remove it, to enrol again
 ```
+
+> [!warning] Without Secure Boot and a PIN, this protects little
+> - **Secure Boot is off by default on NixOS.** PCR 7 then says only "Secure Boot is
+>   off", which stays true when someone boots another system on the machine.
+>   [Lanzaboote](https://github.com/nix-community/lanzaboote) adds Secure Boot to NixOS.
+>   See [[security/boot-integrity/secure-boot|Secure Boot]].
+> - **Without a PIN, a thief who has the whole machine can get the key**, even with
+>   Secure Boot. They replace the encrypted partition with their own system: PCR 7 does
+>   not change, so the TPM releases the key to that system.
 
 > [!warning] Keep the passphrase slot, and expect to reseal
 > TPM unlocking is a convenience layered on top of a passphrase, not a replacement.
@@ -108,13 +136,7 @@ sudo systemd-cryptenroll --tpm2-device=auto --wipe-slot=tpm2 /dev/nvme0n1p2   # 
 >
 > The 2026 Secure Boot certificate rollout (Microsoft's 2011 certificates expire in
 > 2026) moves PCR 7 on every machine that receives the new `db`.
-> See secure-boot and the reseal procedure in
-> luks.
-
-`boot.initrd.systemd.enable = true` selects the systemd-based initrd, which is what
-makes `crypttab` options work. The older script-based initrd does not support them.
-On NixOS 26.05 the systemd initrd is already the default; the line makes the
-dependency explicit, and keeps it if the default changes.
+> [[security/boot-integrity/luks|LUKS]] has the procedure to enrol the key again.
 
 ## Remote unlock over SSH
 
@@ -142,7 +164,7 @@ Then, at boot:
 
 ```bash
 ssh -p 2222 root@web-01
-# systemd-tty-ask-password-agent   (systemd initrd)
+systemctl default     # in the initrd shell: asks for the passphrase, then boots
 ```
 
 Generate the initrd host key separately, and keep it out of the store:
@@ -153,10 +175,11 @@ sudo ssh-keygen -t ed25519 -N "" -f /etc/secrets/initrd/ssh_host_ed25519_key
 ```
 
 > [!warning] A string, not a path
-> Write the key file as a string. A Nix path (`/etc/secrets/initrd/...` without
-> quotes) is copied into the world-readable `/nix/store` when the configuration uses
-> it, which is what this section says to avoid. With a string, NixOS copies the file
-> into the initrd at boot-loader install time, not into the store.
+> With quotes, NixOS copies the file into the initrd when it installs the boot loader,
+> and the key never enters `/nix/store`. Without quotes, `/etc/secrets/initrd/...` is a
+> Nix path. A flake refuses it (`access to absolute path ... is forbidden in pure
+> evaluation mode`), and Nix copies the file into the world-readable store as soon as
+> the path is inserted into a text.
 
 > [!danger] The initrd host key is a real host key, in a real initrd
 > The initrd is on the **unencrypted** boot partition, so anything embedded in it is
@@ -167,48 +190,12 @@ sudo ssh-keygen -t ed25519 -N "" -f /etc/secrets/initrd/ssh_host_ed25519_key
 > It is also a different key from the running system's, so your client will warn about
 > a changed host key on port 2222 unless you give it its own `known_hosts` entry.
 
-## Impermanence
-
-A pattern NixOS makes uniquely practical: wipe the root filesystem on every boot, and
-declare the few paths that persist.
-
-```nix
-{
-  # Root on tmpfs, or rolled back to a blank btrfs subvolume at boot
-  fileSystems."/" = {
-    device = "none";
-    fsType = "tmpfs";
-    options = [ "defaults" "size=2G" "mode=755" ];
-  };
-
-  environment.persistence."/persist" = {
-    directories = [
-      "/var/log"
-      "/var/lib/nixos"
-      "/var/lib/systemd/coredump"
-      "/etc/NetworkManager/system-connections"
-    ];
-    files = [
-      "/etc/machine-id"
-      "/etc/ssh/ssh_host_ed25519_key"
-      "/etc/ssh/ssh_host_ed25519_key.pub"
-    ];
-  };
-}
-```
-
-Requires the [impermanence](https://github.com/nix-community/impermanence) module.
-
-The appeal is that undeclared state cannot accumulate — anything that survives a
-reboot is something you listed. It is the logical end point of the NixOS argument, and
-it is genuinely unforgiving: forget to persist something and you lose it on the next
-boot, which is a real cost to weigh against the guarantee.
-
 ## Where to go next
 
 - [[security/boot-integrity/luks]] — the mechanism, and the reseal procedure
 - [[security/boot-integrity/tpm]] — PCRs and what moves them
 - [[linux/distributions/nixos/hardening]] — the rest of the security configuration
+- [[linux/distributions/nixos/impermanence]] — an empty root at each boot
 - [[linux/storage/lvm]] — the volume layer inside the container
 
 <!-- uplink -->
