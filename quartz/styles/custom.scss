@@ -1,3 +1,10 @@
 @use "./variables.scss" as *;
 
 // put your custom CSS here!
+
+// obsidian-flavored-markdown writes fold arrows even when foldHeadings and foldLists are off.
+// Quartz 5.6 hides them in base.scss: remove this rule when the engine is updated.
+.heading-collapse-indicator,
+.list-collapse-indicator {
+  display: none;
+}
