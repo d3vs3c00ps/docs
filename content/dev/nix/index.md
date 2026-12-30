@@ -1,6 +1,6 @@
 ---
 title: "Learn Nix and NixOS"
-description: "A course for system administrators who do not write software: the Nix language, packages and NixOS machines, one small step at a time. Each lesson is tested. Start at the first one."
+description: "A course for system administrators who do not write software: the Nix language, packages and NixOS machines, one small step at a time. Each lesson is tested. Start at the first one, and keep three pages near you: the glossary, the commands and, after part 3, the best practices."
 tags: [nix]
 type: moc
 status: complete
@@ -10,7 +10,7 @@ status: complete
 
 # Learn Nix and NixOS
 
-A course for system administrators who do not write software: the Nix language, packages and NixOS machines, one small step at a time. Each lesson is tested. Start at the first one.
+A course for system administrators who do not write software: the Nix language, packages and NixOS machines, one small step at a time. Each lesson is tested. Start at the first one, and keep three pages near you: the [[dev/nix/glossary|glossary]], the [[dev/nix/commands|commands]] and, after part 3, the [[dev/nix/best-practices|best practices]].
 
 ## Part 1: First steps
 
@@ -77,7 +77,10 @@ A course for system administrators who do not write software: the Nix language, 
 
 | Note | | What it covers |
 | --- | --- | --- |
+| [[dev/nix/best-practices\|Best practices for Nix files]] | reference | Twenty rules for Nix code that you can still read and trust in two years - what to avoid, what to write in its place, and which tool finds the mistake |
+| [[dev/nix/commands\|Nix commands, old and new]] | reference | The nix-build and nix-shell commands beside the nix build and nix shell ones, by task, and which one to use |
 | [[dev/nix/derivations\|Derivations]] | concept | The build recipe underneath everything — how a store path's hash is computed, the difference between evaluation and building, and what reproducibility actually means here |
+| [[dev/nix/glossary\|Nix and NixOS glossary]] | reference | Every Nix word of the course in one or two sentences, with the lesson that explains it |
 | [[dev/nix/language\|The Nix language]] | concept | Attribute sets, functions, laziness, let and with, the module system, and the syntax that trips everyone up |
 
 Part of [[dev/index|Development]].

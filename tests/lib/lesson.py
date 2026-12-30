@@ -281,7 +281,9 @@ def main():
     self_check()
     with open(sys.argv[1]) as f:
         text = f.read()
-    missing = [s for s in SECTIONS if not re.search(f"^{re.escape(s)}$", text, re.M)]
+    # A reference page is followed the same way, but it has its own sections.
+    lesson = not re.search(r"^type: reference$", text, re.M)
+    missing = [s for s in SECTIONS if lesson and not re.search(f"^{re.escape(s)}$", text, re.M)]
     report(not missing, "the lesson has every section", f"missing: {', '.join(missing)}")
     warnings = len(re.findall(r"^> \[!(?:warning|danger)\]", text, re.M))
     report(warnings <= 3, "at most 3 warnings", f"it has {warnings}")
@@ -291,7 +293,7 @@ def main():
     errors = re.findall(r"^\| `([^`]+)`", table[1] if table else "", re.M)
     checked = [b["lines"][1] for b in parse(text) if b["lang"] == "check"]
     unchecked = [e for e in errors if e not in checked]
-    report(errors and not unchecked, "each error of the table has a check", *unchecked)
+    report((errors or not lesson) and not unchecked, "each error of the table has a check", *unchecked)
 
     reader = Reader()
     for b in parse(text):

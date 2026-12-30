@@ -145,7 +145,7 @@ const INTROS = {
   "dev/nix": {
     title: "Learn Nix and NixOS",
     blurb:
-      "A course for system administrators who do not write software: the Nix language, packages and NixOS machines, one small step at a time. Each lesson is tested. Start at the first one.",
+      "A course for system administrators who do not write software: the Nix language, packages and NixOS machines, one small step at a time. Each lesson is tested. Start at the first one, and keep three pages near you: the [[dev/nix/glossary|glossary]], the [[dev/nix/commands|commands]] and, after part 3, the [[dev/nix/best-practices|best practices]].",
   },
   dev: {
     title: "Development",

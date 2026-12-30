@@ -361,7 +361,8 @@ file?
 | `freeformType` | accept the settings without an option |
 
 This is the end of the part about the language. You can read and write what NixOS is made
-of. The next part makes sure that your files give the same machine in two years.
+of. Before you go on, read [[dev/nix/best-practices]]: twenty rules for the files you now
+write yourself. The next part makes sure that your files give the same machine in two years.
 
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
