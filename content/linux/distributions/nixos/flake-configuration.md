@@ -342,4 +342,4 @@ $ git commit -q -m "Add tree"
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
 
-Lesson 24 of 36. Previous: [[dev/nix/flakes|Flakes]]. Next: [[linux/distributions/nixos/upgrades-and-data|Upgrades and data]].
+Lesson 24 of 43. Previous: [[dev/nix/flakes|Flakes]]. Next: [[linux/distributions/nixos/upgrades-and-data|Upgrades and data]].

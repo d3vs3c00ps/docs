@@ -13,7 +13,9 @@ English as a second language. Wants to run real servers with NixOS at the end.
 ## A lesson
 
 One page, 30 to 45 minutes. The steps stay under 200 lines; with the exercises, a page
-stays under 320, or 400 when most of it is files to write. In this order:
+stays under 320, or 400 when most of it is files to write. In part 6, the folded box that makes
+the flake again adds up to 70 lines, and `capstone` is a project of several evenings. In this
+order:
 
 1. **Opening**: what you can do at the end, in one sentence.
 2. **Start point**: which machine, which files. A lesson never needs a file that only an

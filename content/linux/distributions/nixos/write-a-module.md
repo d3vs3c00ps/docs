@@ -415,4 +415,4 @@ declared it in `company.nix`.
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
 
-Lesson 20 of 36. Previous: [[linux/distributions/nixos/module-system|How NixOS puts the files together]]. Next: [[linux/distributions/nixos/module-settings|Settings for any program]].
+Lesson 20 of 43. Previous: [[linux/distributions/nixos/module-system|How NixOS puts the files together]]. Next: [[linux/distributions/nixos/module-settings|Settings for any program]].

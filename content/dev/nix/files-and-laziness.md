@@ -332,4 +332,4 @@ call it from the command line.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 17 of 36. Previous: [[dev/nix/transform-data|From one list to a whole configuration]]. Next: [[dev/nix/reading-errors|Read any Nix error]].
+Lesson 17 of 43. Previous: [[dev/nix/transform-data|From one list to a whole configuration]]. Next: [[dev/nix/reading-errors|Read any Nix error]].

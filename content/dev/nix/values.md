@@ -316,4 +316,4 @@ users only.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 10 of 36. Previous: [[linux/distributions/nixos/keep-it-running|Keep the machine running]]. Next: [[dev/nix/names-and-strings|Names and texts]].
+Lesson 10 of 43. Previous: [[linux/distributions/nixos/keep-it-running|Keep the machine running]]. Next: [[dev/nix/names-and-strings|Names and texts]].

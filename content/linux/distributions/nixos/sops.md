@@ -213,8 +213,9 @@ sops updatekeys secrets/web-01.yaml
 `updatekeys` re-wraps the file's data key for the current recipient set. It does
 **not** change the secrets, and it does not rewrite history: a recipient you
 removed could still decrypt every version they were ever able to read from Git.
-Removing a person or a compromised host therefore means **rotating the secret
-values themselves**, not just rekeying the file.
+The file's data key also stays the same, and they may have kept it. Removing a person
+or a compromised host therefore means `updatekeys`, then `sops rotate -i FILE` for a new
+data key, and then **changing the secret values themselves**.
 
 ## Security concerns and hardening
 

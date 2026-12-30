@@ -23,7 +23,8 @@ Called by lesson.sh. The page's own code blocks are the test:
   ```mermaid              ignored.
 
 In an expected output, "…" stands for any text, and a line with only "…" for any lines.
-A block after a line <!-- not tested: reason --> is skipped, with that reason.
+A block after a line <!-- not tested: reason --> is skipped, with that reason. With
+<!-- not tested in a container: reason -->, it runs on the virtual machine only.
 <!-- check: command => text --> runs a command the reader does not see, and wants the text
 in its output. Each error in the table "If you see this" needs one.
 Any other block is an error: nothing on a page goes unchecked by accident.
@@ -65,7 +66,9 @@ def parse(text):
         line = raw[quoted.end():] if quoted else raw
         fence = re.match(r"\s*(`{3,})(.*)$", line)
         if block is None:
-            m = re.match(r"\s*<!-- not tested: (.*) -->", line)
+            m = re.match(r"\s*<!-- not tested(?: in a container)?: (.*) -->", line)
+            if m and "not tested in" in line and not os.path.exists("/run/systemd/container"):
+                m = None
             check = re.match(r"\s*<!-- check: (.*) => (.*) -->", line)
             if m:
                 skip = m[1]
@@ -127,8 +130,27 @@ class Reader:
         with open(askpass, "w") as f:
             f.write(f"#!/bin/sh\necho {USER}\n")
         os.chmod(askpass, 0o755)
+        # nixos-rebuild --ask-sudo-password asks with Python's getpass, which wants a terminal.
+        os.makedirs("/tmp/lesson-python", exist_ok=True)
+        with open("/tmp/lesson-python/getpass.py", "w") as f:
+            f.write("import os\ndef getpass(prompt='', stream=None):\n"
+                    f"    print(prompt, flush=True)\n    return os.environ.get('LESSON_PASSWORD', '{USER}')\n")
+        # The same for sudo at the other end of "ssh -t": this ssh gives it a terminal, and answers.
+        os.makedirs("/tmp/lesson-bin", exist_ok=True)
+        with open("/tmp/lesson-bin/ssh", "w") as f:
+            f.write(f"""#!{os.path.realpath(sys.executable)}
+import os, pty, sys
+real = "/run/current-system/sw/bin/ssh"
+if "-t" not in sys.argv: os.execv(real, sys.argv)
+def read(fd):
+    data = os.read(fd, 4096)
+    if b"password for" in data: os.write(fd, b"{USER}\\n")
+    return data
+sys.exit(os.waitstatus_to_exitcode(pty.spawn([real] + sys.argv[1:], read)))
+""")
+        os.chmod("/tmp/lesson-bin/ssh", 0o755)
         self.sh = Process(["su", "-", USER])
-        self.command(f'export SUDO_ASKPASS={askpass} TERM=dumb PAGER=cat; sudo() {{ command sudo -A "$@"; }}')
+        self.command(f'export SUDO_ASKPASS={askpass} SSH_ASKPASS={askpass} SSH_ASKPASS_REQUIRE=force PYTHONPATH=/tmp/lesson-python PATH=/tmp/lesson-bin:$PATH TERM=dumb PAGER=cat; sudo() {{ command sudo -A "$@"; }}')
         self.repl = None
         self.command("sudo true")  # sudo's first message comes once: not in a lesson's output
 

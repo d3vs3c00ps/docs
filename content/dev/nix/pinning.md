@@ -278,4 +278,4 @@ machine.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 22 of 36. Previous: [[linux/distributions/nixos/module-settings|Settings for any program]]. Next: [[dev/nix/flakes|Flakes]].
+Lesson 22 of 43. Previous: [[linux/distributions/nixos/module-settings|Settings for any program]]. Next: [[dev/nix/flakes|Flakes]].

@@ -80,6 +80,7 @@ The header lines are read by `scripts/test-notes.sh`:
 | | `task` — Leap 16 with [Task](https://taskfile.dev) at `TASK_VERSION` |
 | | `compose` — runs on the host (in the runner) with Docker Compose, one test at a time, in its own `$COMPOSE_PROJECT_NAME`, removed with its volumes after. Source `lib/compose.sh` |
 | `# nixos:` | `nixos` only: a module next to the test, built into the system |
+| `# peer:` | `nixos` only: a second container of the same system, reachable by this name |
 | `# timeout:` | seconds, default 600 |
 
 Helpers, from `lib/assert.sh`:

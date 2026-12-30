@@ -333,4 +333,4 @@ of it in production.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 36 of 36. Previous: [[dev/nix/change-a-package|Change a package of nixpkgs]].
+Lesson 36 of 43. Previous: [[dev/nix/change-a-package|Change a package of nixpkgs]]. Next: [[linux/distributions/nixos/first-secret|Your first secret]].

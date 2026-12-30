@@ -325,4 +325,4 @@ in
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 18 of 36. Previous: [[dev/nix/files-and-laziness|Several files, and only what is needed]]. Next: [[linux/distributions/nixos/module-system|How NixOS puts the files together]].
+Lesson 18 of 43. Previous: [[dev/nix/files-and-laziness|Several files, and only what is needed]]. Next: [[linux/distributions/nixos/module-system|How NixOS puts the files together]].

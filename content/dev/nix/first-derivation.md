@@ -355,4 +355,4 @@ to compare.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 30 of 36. Previous: [[dev/nix/package-a-script|Package a script]]. Next: [[dev/nix/package-from-source|Package a program from its source]].
+Lesson 30 of 43. Previous: [[dev/nix/package-a-script|Package a script]]. Next: [[dev/nix/package-from-source|Package a program from its source]].

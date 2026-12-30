@@ -348,6 +348,18 @@ const COURSE = [
       "dev/nix/closures-and-caches",
     ],
   },
+  {
+    title: "Run real servers",
+    lessons: [
+      "linux/distributions/nixos/first-secret",
+      "linux/distributions/nixos/deploy",
+      "linux/distributions/nixos/several-hosts",
+      "linux/distributions/nixos/test-a-module",
+      "linux/distributions/nixos/ci-and-rollout",
+      "linux/distributions/nixos/install-with-disko",
+      "linux/distributions/nixos/capstone",
+    ],
+  },
 ]
 
 const LESSONS = COURSE.flatMap((part) => part.lessons)

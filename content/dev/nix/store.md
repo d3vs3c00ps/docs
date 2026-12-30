@@ -238,4 +238,4 @@ again.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 3 of 36. Previous: [[dev/nix/first-steps|First steps with Nix]]. Next: [[linux/distributions/nixos/first-configuration|Your first configuration]].
+Lesson 3 of 43. Previous: [[dev/nix/first-steps|First steps with Nix]]. Next: [[linux/distributions/nixos/first-configuration|Your first configuration]].

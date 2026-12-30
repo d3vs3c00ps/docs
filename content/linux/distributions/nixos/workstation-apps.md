@@ -314,4 +314,4 @@ their exact versions. The next part shows how packages are made.
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
 
-Lesson 28 of 36. Previous: [[linux/distributions/nixos/home-manager|Your home folder too]]. Next: [[dev/nix/package-a-script|Package a script]].
+Lesson 28 of 43. Previous: [[linux/distributions/nixos/home-manager|Your home folder too]]. Next: [[dev/nix/package-a-script|Package a script]].

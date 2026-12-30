@@ -312,4 +312,4 @@ some changes are not in a commit yet. It is not an error.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 23 of 36. Previous: [[dev/nix/pinning|The same version everywhere]]. Next: [[linux/distributions/nixos/flake-configuration|Your machine as a flake]].
+Lesson 23 of 43. Previous: [[dev/nix/pinning|The same version everywhere]]. Next: [[linux/distributions/nixos/flake-configuration|Your machine as a flake]].

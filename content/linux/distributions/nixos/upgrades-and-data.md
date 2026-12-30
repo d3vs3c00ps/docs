@@ -356,4 +356,4 @@ without a rebuild.
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
 
-Lesson 25 of 36. Previous: [[linux/distributions/nixos/flake-configuration|Your machine as a flake]]. Next: [[dev/nix/dev-shells|A shell for each project]].
+Lesson 25 of 43. Previous: [[linux/distributions/nixos/flake-configuration|Your machine as a flake]]. Next: [[dev/nix/dev-shells|A shell for each project]].

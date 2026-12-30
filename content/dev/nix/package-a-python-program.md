@@ -343,4 +343,4 @@ is there, but the project wants another version. Often the limit is only too car
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 33 of 36. Previous: [[dev/nix/package-a-go-program|Package a Go program]]. Next: [[dev/nix/package-a-binary|Package a program that is already built]].
+Lesson 33 of 43. Previous: [[dev/nix/package-a-go-program|Package a Go program]]. Next: [[dev/nix/package-a-binary|Package a program that is already built]].

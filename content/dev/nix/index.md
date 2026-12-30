@@ -63,6 +63,16 @@ A course for system administrators who do not write software: the Nix language, 
 35. [[dev/nix/change-a-package|Change a package of nixpkgs]]
 36. [[dev/nix/closures-and-caches|Closures and binary caches]]
 
+## Part 6: Run real servers
+
+37. [[linux/distributions/nixos/first-secret|Your first secret]]
+38. [[linux/distributions/nixos/deploy|Change another machine from here]]
+39. [[linux/distributions/nixos/several-hosts|One repository for all your machines]]
+40. [[linux/distributions/nixos/test-a-module|Test before you deploy]]
+41. [[linux/distributions/nixos/ci-and-rollout|Check, then roll out]]
+42. [[linux/distributions/nixos/install-with-disko|Install a machine from the repository]]
+43. [[linux/distributions/nixos/capstone|Your turn, from zero to a server]]
+
 ## Reference notes
 
 | Note | | What it covers |

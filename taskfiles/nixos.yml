@@ -30,7 +30,7 @@ tasks:
         docker exec -it -e NIXOS_NOTE={{.NOTE}} -e NIXOS_MODULE={{if .MODULE}}/repo/{{.MODULE}}{{end}} "$cid" bash -l'
 
   learn:
-    desc: "Practice machine of the Nix course, as alice. Start again: task nixos:learn -- reset"
+    desc: "Practice machine of the Nix course, as alice. -- two: also course-02. -- reset: start again"
     dir: "{{.ROOT_DIR}}"
     interactive: true
     cmds:

@@ -331,4 +331,4 @@ duf 0.9.…
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 32 of 36. Previous: [[dev/nix/package-from-source|Package a program from its source]]. Next: [[dev/nix/package-a-python-program|Package a Python program]].
+Lesson 32 of 43. Previous: [[dev/nix/package-from-source|Package a program from its source]]. Next: [[dev/nix/package-a-python-program|Package a Python program]].

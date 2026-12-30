@@ -346,4 +346,4 @@ Save it with `--raw`, and run it with `sh`.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 11 of 36. Previous: [[dev/nix/values|Values]]. Next: [[linux/distributions/nixos/split-configuration|Several files, in Git]].
+Lesson 11 of 43. Previous: [[dev/nix/values|Values]]. Next: [[linux/distributions/nixos/split-configuration|Several files, in Git]].

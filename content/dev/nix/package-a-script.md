@@ -326,4 +326,4 @@ $ env -i ./result/bin/disk-report
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 29 of 36. Previous: [[linux/distributions/nixos/workstation-apps|Programs that expect another Linux]]. Next: [[dev/nix/first-derivation|What a package really is]].
+Lesson 29 of 43. Previous: [[linux/distributions/nixos/workstation-apps|Programs that expect another Linux]]. Next: [[dev/nix/first-derivation|What a package really is]].

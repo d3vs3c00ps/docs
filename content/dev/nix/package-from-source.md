@@ -416,4 +416,4 @@ write `postInstall`, and it runs after `make install`.
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 31 of 36. Previous: [[dev/nix/first-derivation|What a package really is]]. Next: [[dev/nix/package-a-go-program|Package a Go program]].
+Lesson 31 of 43. Previous: [[dev/nix/first-derivation|What a package really is]]. Next: [[dev/nix/package-a-go-program|Package a Go program]].

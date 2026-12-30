@@ -33,6 +33,13 @@ In reading order. The whole course is in [[dev/nix/index|Learn Nix and NixOS]].
 | [[linux/distributions/nixos/upgrades-and-data\|Upgrades and data]] | how-to | Update a flake machine, see what changes before you accept it, and move a PostgreSQL database to a new version without losing it |
 | [[linux/distributions/nixos/home-manager\|Your home folder too]] | how-to | Describe your shell, Git and editor settings with home-manager, inside the flake of the machine |
 | [[linux/distributions/nixos/workstation-apps\|Programs that expect another Linux]] | how-to | Why a downloaded program does not start on NixOS, and the four ways to run it - package, nix-ld, FHS shell and Flatpak |
+| [[linux/distributions/nixos/first-secret\|Your first secret]] | how-to | See how a password leaks into the store, then keep it encrypted in Git with sops-nix and give it to one service only |
+| [[linux/distributions/nixos/deploy\|Change another machine from here]] | how-to | Deploy NixOS to a second machine over SSH with nixos-rebuild, sign what you send, roll back from afar, and avoid a lockout |
+| [[linux/distributions/nixos/several-hosts\|One repository for all your machines]] | how-to | Organise a flake for several machines with a folder for each host, shared modules, and a function that builds them all |
+| [[linux/distributions/nixos/test-a-module\|Test before you deploy]] | how-to | Write a NixOS test that starts real machines in containers, checks your module from another machine, and runs in seconds |
+| [[linux/distributions/nixos/ci-and-rollout\|Check, then roll out]] | how-to | Check every machine with one command, run it in CI, and deploy to one server first with a script that goes back when the service does not answer |
+| [[linux/distributions/nixos/install-with-disko\|Install a machine from the repository]] | how-to | Describe the disk with disko, install NixOS on an empty machine over SSH with nixos-anywhere, and bring a dead server back |
+| [[linux/distributions/nixos/capstone\|Your turn, from zero to a server]] | how-to | The final project of the course - package a script, write its module, test it, give it a secret, and deploy it to a second machine |
 
 ## Reference notes
 

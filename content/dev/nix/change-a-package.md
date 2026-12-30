@@ -367,4 +367,4 @@ it again?
 <!-- uplink -->
 Part of [[dev/nix/index|Learn Nix and NixOS]].
 
-Lesson 35 of 36. Previous: [[dev/nix/package-a-binary|Package a program that is already built]]. Next: [[dev/nix/closures-and-caches|Closures and binary caches]].
+Lesson 35 of 43. Previous: [[dev/nix/package-a-binary|Package a program that is already built]]. Next: [[dev/nix/closures-and-caches|Closures and binary caches]].

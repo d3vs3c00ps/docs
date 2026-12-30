@@ -375,4 +375,4 @@ copying the block?
 <!-- uplink -->
 Part of [[linux/distributions/nixos/index|NixOS]].
 
-Lesson 27 of 36. Previous: [[dev/nix/dev-shells|A shell for each project]]. Next: [[linux/distributions/nixos/workstation-apps|Programs that expect another Linux]].
+Lesson 27 of 43. Previous: [[dev/nix/dev-shells|A shell for each project]]. Next: [[linux/distributions/nixos/workstation-apps|Programs that expect another Linux]].
